@@ -1,0 +1,5 @@
+{
+  "name": "prefix_substring_lcs",
+  "problem": "string/prefix_substring_lcs",
+  "source": "verify/library_checker/string/prefix_substring_lcs.cpp"
+}

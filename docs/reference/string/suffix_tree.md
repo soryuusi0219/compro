@@ -56,7 +56,7 @@ int suffix_LCP(int i, int j);
 
 ## 依存関係
 
-- [static_rmq.hpp](../data_structure/static_rmq.md)
+- [`static_rmq.hpp`](../data_structure/static_rmq.md)
 
 ## Verify・利用例
 

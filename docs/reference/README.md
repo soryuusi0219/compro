@@ -168,9 +168,11 @@
 | --- | --- |
 | [binomial_coefficient.hpp](math/binomial_coefficient.md) | 固定した合成数法にも対応する二項係数。 |
 | [binomial_coefficient_prefix_sum.hpp](math/binomial_coefficient_prefix_sum.md) | 質問 (n,k) ごとに二項係数のprefix和 Σ(i=0..k) C(n,i) を一括計算する。 |
+| [bivariate_formal_power_series.hpp](math/bivariate_formal_power_series.md) | 矩形精度の2変数 FPS、軸別の合成・逆合成、格子評価・補間。 |
 | [bitmatrix.hpp](math/bitmatrix.md) | F₂上の独立したビットパック行列。 |
 | [combinatorics.hpp](math/combinatorics.md) | Bernoulli数、Bell数、階乗、Montmort数、分割数、Stirling数、部分集合和の個数。 |
 | [convolution.hpp](math/convolution.md) | 通常畳み込み・二乗・middle product。 |
+| [convolution2d.hpp](math/convolution2d.md) | modint の二次元畳み込みと矩形打ち切り積。 |
 | [convolution_bit_and.hpp](math/convolution_bit_and.md) | bit AND畳み込み。 |
 | [convolution_bit_or.hpp](math/convolution_bit_or.md) | bit OR畳み込み。 |
 | [convolution_bit_xor.hpp](math/convolution_bit_xor.md) | bit XOR畳み込み。 |
@@ -193,6 +195,7 @@
 | [general_floor_sum.hpp](math/general_floor_sum.md) | floorで定まる語の非可換モノイド積をEuclid再帰で求める。 |
 | [gf2.hpp](math/gf2.md) | GF(2^D)のスカラー演算。 |
 | [internal_bit.hpp](math/internal/internal_bit.md) | 整数のbit幅・2冪切上げ・末尾零・popcountなどの移植用補助。 |
+| [bivariate_fps_composition.hpp](math/internal/bivariate_fps_composition.md) | 係数帯の Graeffe 反復による2変数合成と power projection。 |
 | [internal_fps_composition.hpp](math/internal/internal_fps_composition.md) | 形式的冪級数の合成とpower projectionの内部実装。 |
 | [internal_math.hpp](math/internal/internal_math.md) | 符号付き除算の丸め、剰余、Barrett/Montgomery、mod冪、素数判定などの内部数論。 |
 | [light/fps_light.hpp](math/light/fps_light.md) | 軽量なFPS実装。 |
@@ -233,6 +236,7 @@
 | [rolling_hash.hpp](string/rolling_hash.md) | 2^61-1 modの部分列hash。 |
 | [sort_concatenation_min.hpp](string/sort_concatenation_min.md) | 列の連結結果が辞書順最小になるよう要素列を並べ替える。 |
 | [suffix_tree.hpp](string/suffix_tree.md) | 固定文字集合またはmapを使うsuffix tree。 |
+| [prefix_substring_lcs.hpp](string/prefix_substring_lcs.md) | 接頭辞と部分文字列の最長共通部分列長クエリ。 |
 | [trie.hpp](string/trie.md) | 文字列多重集合のtrie。 |
 | [z_algorithm.hpp](string/z_algorithm.md) | 列の各suffixと全体との最長共通prefix長。 |
 

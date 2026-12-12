@@ -29,8 +29,8 @@ struct Segtree{
       while(i >>= 1) _update(i);
     }
     void reset(int i){ set(i,e());}
-    S get(int i){return data[i + b];}
-    S prod(int l, int r){
+    S get(int i) const {return data[i + b];}
+    S prod(int l, int r) const {
       S left = e(), right = e();
       for(l += b, r += b; l < r; l >>= 1, r >>= 1) {
         if(l & 1) left = op(left,data[l++]);
@@ -38,7 +38,7 @@ struct Segtree{
       }
       return op(left,right);
     }
-    S all_prod(){return data[1];}
+    S all_prod() const {return data[1];}
 
     
     template<class F> int max_right(int l, F f) const {
