@@ -25,7 +25,7 @@ void sort_concatenation_min(std::vector<T>& v);
 
 ## 依存関係
 
-- [z_algorithm.hpp](z_algorithm.md)
+- [`z_algorithm.hpp`](z_algorithm.md)
 
 ## Verify・利用例
 

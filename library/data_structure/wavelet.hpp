@@ -24,7 +24,7 @@ struct Wavelet{
       for(int k = B-1; k >= 0; --k) z[k] = partition.split(v,k,data[k],[](int){});
     }
 
-    T get(int i){
+    T get(int i) const {
       T res = 0;
       for(int k = B-1; k >= 0; k--){
         res <<= 1;
@@ -35,7 +35,7 @@ struct Wavelet{
       return res;
     }
 
-    int rank(int l, int r, T x){
+    int rank(int l, int r, T x) const {
       if constexpr(std::is_signed_v<T>) if(x < 0) return 0;
       if constexpr(std::is_integral_v<T> && B < std::numeric_limits<T>::digits) {
         if(x >> B) return 0;
@@ -48,7 +48,7 @@ struct Wavelet{
       return r-l;
     }
 
-    T range_kth(int l, int r, int x){
+    T range_kth(int l, int r, int x) const {
       T res = 0;
       for(int k = B-1; k >= 0; k--){
         res <<= 1;
@@ -59,7 +59,7 @@ struct Wavelet{
       return res;
     }
 
-    int count_lt(int l, int r, T x){
+    int count_lt(int l, int r, T x) const {
       if constexpr(std::is_integral_v<T>) {
         if(x <= 0) return 0;
         if constexpr(B < std::numeric_limits<T>::digits) {
@@ -75,16 +75,16 @@ struct Wavelet{
       return res;
     }
 
-    int count_interval(int l, int r, T xl, T xu){return count_lt(l,r,xu) - count_lt(l,r,xl);}
+    int count_interval(int l, int r, T xl, T xu) const {return count_lt(l,r,xu) - count_lt(l,r,xl);}
 
     // min v[i] s.t. v[i] >= x
-    T next(int l, int r, T x, T default_value = -1){
+    T next(int l, int r, T x, T default_value = -1) const {
       int cnt = count_lt(l,r,x);
       return cnt == r-l ? default_value : range_kth(l,r,cnt);
     }
     
     // max v[i] s.t. v[i] < x
-    T prev(int l, int r, T x, T default_value = -1){
+    T prev(int l, int r, T x, T default_value = -1) const {
       int cnt = count_lt(l,r,x);
       return cnt == 0 ? default_value : range_kth(l,r,cnt-1);
     }

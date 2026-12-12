@@ -269,7 +269,7 @@ struct FormalPowerSeries : vector<T>{
     while((int)g.size() < N){
       const int k = g.size(), length = min(2*k,N);
       FPS g2 = g*((pre(length)-g.log(length)) >> k);
-      g.insert(g.end(),g2.begin(),g2.begin()+length-k);
+      g.insert(g.end(),g2.begin(),g2.begin()+(length-k));
     }
     g.pred(N);
     return g;

@@ -64,7 +64,7 @@ struct Wavelet_Segtree{
       }
     }
 
-    int rank(int l, int r, T x){
+    int rank(int l, int r, T x) const {
       if constexpr(std::is_signed_v<T>) if(x < 0) return 0;
       if constexpr(std::is_integral_v<T> && B < std::numeric_limits<T>::digits) {
         if(x >> B) return 0;
@@ -77,7 +77,7 @@ struct Wavelet_Segtree{
       return r-l;
     }
 
-    U prod_with_val(int l, int r, T x){
+    U prod_with_val(int l, int r, T x) const {
       if constexpr(std::is_signed_v<T>) if(x < 0) return e();
       if constexpr(std::is_integral_v<T> && B < std::numeric_limits<T>::digits) {
         if(x >> B) return e();
@@ -90,7 +90,7 @@ struct Wavelet_Segtree{
       return seg[aggregate[0]].prod(l,r);
     }
 
-    T range_kth(int l, int r, int x){
+    T range_kth(int l, int r, int x) const {
       T res = 0;
       for(int k = B-1; k >= 0; --k){
         res <<= 1;
@@ -101,7 +101,7 @@ struct Wavelet_Segtree{
       return res;
     }
 
-    int count_lt(int l, int r, T x){
+    int count_lt(int l, int r, T x) const {
       if constexpr(std::is_integral_v<T>) {
         if(x <= 0) return 0;
         if constexpr(B < std::numeric_limits<T>::digits) {
@@ -117,7 +117,7 @@ struct Wavelet_Segtree{
       return res;
     }
 
-    U prod_lt(int l, int r, T x){
+    U prod_lt(int l, int r, T x) const {
       if constexpr(std::is_integral_v<T>) {
         if(x <= 0) return e();
         if constexpr(B < std::numeric_limits<T>::digits) {
@@ -133,7 +133,7 @@ struct Wavelet_Segtree{
       return res;
     }
 
-    U prod_geq(int l, int r, T x){
+    U prod_geq(int l, int r, T x) const {
       if constexpr(std::is_signed_v<T>) if(x < 0) x = 0;
       if constexpr(std::is_integral_v<T> && B < std::numeric_limits<T>::digits) {
         if(x >> B) return e();
@@ -147,8 +147,8 @@ struct Wavelet_Segtree{
       return op(res,seg[aggregate[0]].prod(l,r));
     }
 
-    int count_interval(int l, int r, T xl, T xu){return count_lt(l,r,xu) - count_lt(l,r,xl);}
-    U prod_interval(int l, int r, T xl, T xu){
+    int count_interval(int l, int r, T xl, T xu) const {return count_lt(l,r,xu) - count_lt(l,r,xl);}
+    U prod_interval(int l, int r, T xl, T xu) const {
       if constexpr(std::is_integral_v<T>) {
         if constexpr(std::is_signed_v<T>) if(xl < 0) xl = 0;
         if(xl >= xu) return e();
@@ -180,13 +180,13 @@ struct Wavelet_Segtree{
     }
     
     // min v[i] s.t. v[i] >= x
-    T next(int l, int r, T x, T default_value = -1){
+    T next(int l, int r, T x, T default_value = -1) const {
       int cnt = count_lt(l,r,x);
       return cnt == r-l ? default_value : range_kth(l,r,cnt);
     }
     
     // max v[i] s.t. v[i] < x
-    T prev(int l, int r, T x, T default_value = -1){
+    T prev(int l, int r, T x, T default_value = -1) const {
       int cnt = count_lt(l,r,x);
       return cnt == 0 ? default_value : range_kth(l,r,cnt-1);
     }
