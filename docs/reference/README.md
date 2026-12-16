@@ -166,10 +166,12 @@
 
 | ヘッダー / reference | 機能 |
 | --- | --- |
+| [berlekamp_massey.hpp](math/berlekamp_massey.md) | 体上の最短線形漸化式を二乗時間で求める。 |
 | [binomial_coefficient.hpp](math/binomial_coefficient.md) | 固定した合成数法にも対応する二項係数。 |
 | [binomial_coefficient_prefix_sum.hpp](math/binomial_coefficient_prefix_sum.md) | 質問 (n,k) ごとに二項係数のprefix和 Σ(i=0..k) C(n,i) を一括計算する。 |
 | [bivariate_formal_power_series.hpp](math/bivariate_formal_power_series.md) | 矩形精度の2変数 FPS、軸別の合成・逆合成、格子評価・補間。 |
 | [bitmatrix.hpp](math/bitmatrix.md) | F₂上の独立したビットパック行列。 |
+| [black_box_linear_algebra.hpp](math/black_box_linear_algebra.md) | 行列ベクトル積から最小多項式の候補と行列式を求める。 |
 | [combinatorics.hpp](math/combinatorics.md) | Bernoulli数、Bell数、階乗、Montmort数、分割数、Stirling数、部分集合和の個数。 |
 | [convolution.hpp](math/convolution.md) | 通常畳み込み・二乗・middle product。 |
 | [convolution2d.hpp](math/convolution2d.md) | modint の二次元畳み込みと矩形打ち切り積。 |
