@@ -155,15 +155,15 @@ struct Matrix : vector<vector<T>>{
     for(int i = 0; i < height(); ++i) for(int j = 0; j < width(); ++j) (*this)[i][j] -= other[i][j];
     return *this;
   }
-  Matrix& operator*=(const T& k) {
+  Matrix& operator*=(T k) {
     for(auto& row : *this) for(auto& x : row) x *= k;
     return *this;
   }
-  Matrix& operator/=(const T& k) requires requires(T a) {a /= a;} {
+  Matrix& operator/=(T k) requires requires(T a) {a /= a;} {
     for(auto& row : *this) for(auto& x : row) x /= k;
     return *this;
   }
-  Matrix& operator%=(const T& k) requires requires(T a) {a %= a;} {
+  Matrix& operator%=(T k) requires requires(T a) {a %= a;} {
     for(auto& row : *this) for(auto& x : row) x %= k;
     return *this;
   }
@@ -236,8 +236,8 @@ struct Matrix : vector<vector<T>>{
     Matrix ret = I(height()), base = *this;
     while(k) {
       if(k&1) ret *= base;
-      base *= base;
       k >>= 1;
+      if(k) base *= base;
     }
     return ret;
   }
@@ -292,7 +292,7 @@ struct Matrix : vector<vector<T>>{
       for(int j = column; j < width(); ++j) (*this)[result.rank][j] *= inverse;
       (*this)[result.rank][column] = T(1);
       for(int i = reduced ? 0 : result.rank+1; i < height(); ++i) {
-        if(i == result.rank || internal::matrix_is_zero((*this)[i][column],pivot_value)) continue;
+        if(i == result.rank || (*this)[i][column] == T(0)) continue;
         T coefficient = (*this)[i][column];
         for(int j = column; j < width(); ++j) (*this)[i][j] -= (*this)[result.rank][j]*coefficient;
         (*this)[i][column] = T(0);

@@ -19,6 +19,8 @@
 *.o
 *.obj
 *.exe
+*.gch
+*.pch
 a.out
 
 # Editor-generated temporary files

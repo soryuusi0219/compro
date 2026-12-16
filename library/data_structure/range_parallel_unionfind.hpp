@@ -28,6 +28,11 @@ struct Range_Parallel_Unionfind{
   }
   template<class F>
   void _merge(int l, int r, int i, F f){
+    merge_level(l,r,i,f);
+  }
+private:
+  template<class F>
+  void merge_level(int l, int r, int i, F& f){
     int a = d[i].leader(l), b = d[i].leader(r);
     if(a == b) return;
     if(i == 0) {
@@ -36,14 +41,15 @@ struct Range_Parallel_Unionfind{
     }
     d[i].merge_roots(a,b);
     int half = 1 << (i-1);
-    _merge(l,r,i-1,f);
-    _merge(l+half,r+half,i-1,f);
+    merge_level(l,r,i-1,f);
+    merge_level(l+half,r+half,i-1,f);
   }
+public:
   template<class F>
   void merge(int l, int r, int x, F f){
     for(; x; x &= x-1) {
       int i = soryuusi::countr_zero(static_cast<unsigned>(x));
-      _merge(l,r,i,f);
+      merge_level(l,r,i,f);
       l += 1 << i;
       r += 1 << i;
     }

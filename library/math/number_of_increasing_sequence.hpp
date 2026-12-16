@@ -16,7 +16,11 @@ using namespace std;
 template<class mint>
 mint num_inc_seq_under(long long n, long long m, vector<long long> a){
   modint_factorials<mint> factorials;
+  assert(n >= 0 && std::size_t(n) == a.size() && m >= 0);
   if(!n) return 1;
+  assert(all_of(a.begin(),a.end(),[&](long long x){return 0 <= x && x <= m;}));
+  for(long long i = n-1; i > 0; --i) a[i-1] = min(a[i-1],a[i]);
+  if(a[0] == 0) return 0;
   vector<mint> v(n,0), w(m,0);
   v[0] = 1;
   for(int i = 0; i < n; i++){

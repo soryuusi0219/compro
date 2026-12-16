@@ -128,6 +128,8 @@ make report
   `build/expanded/verify/aoj/`、`build/expanded/verify/unit/`
 - 検証状況レポート: `build/library_status.md`、`build/library_status.json`
 
+プリコンパイル済みヘッダー（`*.gch`、`*.pch`）など、コンパイラに依存する生成物は `build/` に置きます。
+
 ## 変更時の検証
 
 まず対象のreference、verify、利用箇所を確認します。変更した機能に直接・推移的に依存する

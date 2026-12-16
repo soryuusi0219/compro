@@ -6,6 +6,8 @@
 
 通常のmax-plusではなく c[k]=Σ(i+j=k) max(a[i],b[j]) を計算する。値でソートし畳み込みと列挙を併用する。
 
+整数を対象とし、CRT を使う各ブロックの係数は絶対値が `998244353*754974721/2` 未満であること。結果と加算の途中値は `T` に収まること。
+
 ## インターフェース
 
 ```cpp
@@ -26,6 +28,9 @@ L=N+M、ブロックBに O(LB+L² log L/B) 時間、O(L) 作業空間。CRT中�
 ## 依存関係
 
 - [convolution.hpp](convolution.md)
+
+- [internal_bit.hpp](internal/internal_bit.md)
+- [internal_math.hpp](internal/internal_math.md)
 
 ## Verify・利用例
 

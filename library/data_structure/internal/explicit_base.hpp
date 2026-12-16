@@ -291,6 +291,8 @@ public:
         other.arena->transfer_reference(old,destination,p);
         return p;
       });
+      other.release_tree(other.root);
+      other.root = nullptr;
     }
     if(!root) root = incoming;
     else if(auto* joined = join_ordered(root,incoming)) root = joined;

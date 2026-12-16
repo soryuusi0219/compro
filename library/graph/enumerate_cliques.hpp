@@ -1,6 +1,7 @@
 // https://github.com/soryuusi0219/compro/blob/main/library/graph/enumerate_cliques.hpp
 #pragma once
 #include <bitset>
+#include <cassert>
 #include <vector>
 
 namespace soryuusi {
@@ -12,28 +13,28 @@ struct EnumerateCliques{
   using bit = bitset<MAXN>;
   int n;
   vector<bit> G;
-  EnumerateCliques(int n_) : n(n_), G(n,0) {}
+  EnumerateCliques(int n_) : n(n_), G(n,0) {assert(0 <= n && n <= MAXN);}
   void add_edge(int u, int v){
     G[u][v] = 1;
     G[v][u] = 1;
   }
   template<class F>
   void solve(F f){
-    int ans = 0;
-    auto dfs = [&](auto self, bit b, int v) -> void {
-      f(b);
+    auto dfs = [&](auto&& self, bit b, int v, bit chosen) -> void {
+      chosen.set(v);
+      f(chosen);
       b &= G[v];
       while(b.any()){
         int j = b._Find_first();
         b[j] = 0;
-        self(self,b,j);
+        self(self,b,j,chosen);
       }
     };
     bit b;
     for(int i = 0; i < n; ++i) b[i] = 1;
     for(int i = 0; i < n; ++i){
       b[i] = 0;
-      dfs(dfs,b,i);
+      dfs(dfs,b,i,bit{});
     }
   };
   template<class T>

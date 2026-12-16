@@ -21,6 +21,10 @@ struct StaticTopTree{
     vector<int> par, deg, lp, rp, pp, dep;
     vector<bool> type;
     vector<S> data;
+    inline void upd(int i){
+      if(type[i-n]) data[i] = compress(data[lp[i]],data[rp[i]]);
+      else data[i] = rake(data[lp[i]],data[rp[i]]);
+    }
     inline int add_rake(int x, int y){
       int m = data.size();
       lp.push_back(x), rp.push_back(y), pp.push_back(-1), type.emplace_back(0);
@@ -109,15 +113,16 @@ struct StaticTopTree{
         }
       }
       pp.back() = -1;
+      par[root] = -1;
     }
     inline int parent(int v) const {return par[v];}
     void set_data(const vector<S>& v){
       for(int i = 0; i < n; ++i) data[i] = v[i];
-      for(int i = n; i < n*2-1; ++i) data[i] = (type[i-n] ? compress : rake)(data[lp[i]],data[rp[i]]);
+      for(int i = n; i < n*2-1; ++i) upd(i);
     }
     void set(int v, S x){
       data[v] = x;
-      for(v = pp[v]; ~v; v = pp[v]) data[v] = (type[v-n] ? compress : rake)(data[lp[v]],data[rp[v]]);
+      for(v = pp[v]; ~v; v = pp[v]) upd(v);
     }
     inline S get() const {return data.back();}
 };

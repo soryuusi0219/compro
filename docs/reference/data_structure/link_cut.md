@@ -8,7 +8,7 @@
 
 コピー禁止・move可能。ノード配列は非公開で、構築後はサイズを変えません。cloneは全リンクを新配列内へ付け替える独立複製です。move元は頂点数0になります。複数の木は1つの管理オブジェクト内に置き、別オブジェクトのノードを直接接続しません。
 
-connected/sameは連結判定、find_rootは現在の根です。evertで根が変わるほか、2頂点prod・apply・get_pathは第2引数側へevertします。prod(i)はiから現在の根へ続くパスの集約を返します。get_path(i,j)はiからjの順で頂点を列挙します。閉路link・非辺cutはデバッグ時にassertで検出します。
+connected/sameは連結判定、find_rootは現在の根です。evertで根が変わるほか、2頂点prod・get_pathは第2引数側へevertします。prod(i)はiから現在の根へ続くパスの集約を返します。get_path(i,j)はiからjの順で頂点を列挙します。閉路link・非辺cutはデバッグ時にassertで検出します。
 
 公開型はLinkCutBaseへの型エイリアスです。既存の呼出し形式を維持し、通常版と遅延版はPolicyを切り替えて同じ補助木・LCT操作を使用します。
 

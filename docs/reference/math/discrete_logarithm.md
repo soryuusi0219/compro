@@ -6,6 +6,8 @@
 
 作用・逆写像・冪・hashを指定する汎用baby-step giant-step。`DiscreteLogarithm` と逆元不要の `DiscreteLogarithm_Monoid` を提供する。上限MXを指定し、解なしの戻り値は `-1`。
 
+最小の非負指数を閉区間 `[0,MX]` から探す。テーブルのサイズ指定に使う `floor(sqrt(MX))+1` は `int` に収まること。
+
 ## インターフェース
 
 ```cpp
@@ -32,3 +34,5 @@ O(√MX) 回程度の作用と期待hashアクセス、O(√MX) 空間。利用�
 ## Verify・利用例
 
 - [`library_checker/discrete_logarithm_mod`](../../../verify/library_checker/number_theory/discrete_logarithm_mod.cpp)
+
+- [`unit/math_misc`](../../../verify/unit/math_misc.cpp)

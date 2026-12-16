@@ -13,7 +13,7 @@ struct BIT{
   private:
     int n; vector<T> s;
   public:
-    BIT() {}
+    BIT() : BIT(0) {}
     BIT(int _n) : n(_n), s(_n + 1, 0) {}
     BIT(const vector<T>& v) : n(v.size()), s(n + 1, 0) {
       for(int i = 1; i <= n; ++i) {

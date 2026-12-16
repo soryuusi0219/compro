@@ -4,9 +4,13 @@
 #include <functional>
 #include <iostream>
 #include <limits>
+#include <random>
 #include <utility>
 #include <vector>
 
+#include "library/math/convolution_min_plus_convex_arbitrary_smawk.hpp"
+#include "library/math/convolution_min_plus_convex_convex.hpp"
+#include "library/math/convolution_min_plus_concave_arbitrary.hpp"
 #include "library/utility/monotone_minima_dp.hpp"
 #include "library/utility/smawk_dp.hpp"
 
@@ -36,6 +40,25 @@ int main() {
     }
     assert(result_monotoneminima == expected);
     assert(result_smawk == expected);
+  }
+  constexpr int high = std::numeric_limits<int>::max(), low = std::numeric_limits<int>::lowest();
+  assert((soryuusi::min_plus_convolution_conv_arb(std::vector{0},std::vector{high,0}) == std::vector{high,0}));
+  assert((soryuusi::min_plus_convolution_conv_conv(std::vector{low,1},std::vector{0,1}) == std::vector{low,low+1,2}));
+  assert(soryuusi::min_plus_convolution_conc_arb(std::vector<int>{},std::vector{1}).empty());
+  std::mt19937 rng(248);
+  for(int trial = 0; trial < 600; ++trial){
+    std::vector<int> a(1+rng()%30), b(1+rng()%30);
+    int slope = -10;
+    for(size_t i = 1; i < a.size(); ++i) a[i] = a[i-1]+(slope += rng()%4);
+    for(int& x : b) x = int(rng()%71)-35;
+    std::vector<int> expected(a.size()+b.size()-1,high), concave(expected);
+    for(size_t i = 0; i < a.size(); ++i) for(size_t j = 0; j < b.size(); ++j){
+      expected[i+j] = std::min(expected[i+j],a[i]+b[j]);
+      concave[i+j] = std::min(concave[i+j],-a[i]+b[j]);
+    }
+    assert(soryuusi::min_plus_convolution_conv_arb(a,b) == expected);
+    for(int& x : a) x = -x;
+    assert(soryuusi::min_plus_convolution_conc_arb(a,b) == concave);
   }
   std::cout << "monge: all tests passed\n";
 }

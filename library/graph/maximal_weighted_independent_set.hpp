@@ -147,7 +147,10 @@ pair<T, vector<long long>> maximal_weighted_independent_set(vector<vector<long l
     if(popcountint128(x) <= M) memo[x] = {cret1, crets1};
     return make_pair(ret + cret1, rets + crets1);
   };
-  auto [wmax, ansset] = rec(rec,n == 128 ? ~((ulll)0) : (((ulll)1) << n)-1);
+  assert(weight.size() == G.size());
+  ulll candidates = 0;
+  for(int i = 0; i < n; ++i) if(!(weight[i] < T(0))) candidates |= ulll(1) << i;
+  auto [wmax, ansset] = rec(rec,candidates);
   vector<long long> ret;
   while(ansset){
     int v = ctzint128(ansset);

@@ -27,7 +27,7 @@ struct Segtree_dual{
       lz.push(k, [&](int i, auto&& f){ act(i,f); });
     }
   public:
-    Segtree_dual(){}
+    Segtree_dual() : Segtree_dual(0) {}
     Segtree_dual(int n_) : n(n_), b(soryuusi::bit_ceil(static_cast<unsigned>(n))), h(soryuusi::countr_zero(static_cast<unsigned>(b))), d(n), lz(b){}
     Segtree_dual(int n_, S x) : n(n_), b(soryuusi::bit_ceil(static_cast<unsigned>(n))), h(soryuusi::countr_zero(static_cast<unsigned>(b))), d(n,x), lz(b){}
     Segtree_dual(const vector<S>& v) : n(v.size()), b(soryuusi::bit_ceil(static_cast<unsigned>(n))), h(soryuusi::countr_zero(static_cast<unsigned>(b))), d(v), lz(b){}

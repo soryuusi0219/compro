@@ -5,7 +5,7 @@
 int main() {
   int n, q;
   soryuusi::cin >> n >> q;
-  soryuusi::SegtreeMin<unsigned int> seg(n);
+  soryuusi::SegtreeMin<unsigned int,2147483647u> seg(n);
   while(q--) {
     int type, x, y;
     soryuusi::cin >> type >> x >> y;

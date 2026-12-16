@@ -1,5 +1,6 @@
 // https://github.com/soryuusi0219/compro/blob/main/library/data_structure/binary_trie.hpp
 #pragma once
+#include <limits>
 #include <cassert>
 #include <cstddef>
 #include <utility>
@@ -10,6 +11,7 @@ namespace soryuusi {
 
 template<class T, int B = 60>
 struct Binary_Trie{
+  static_assert(B > 0 && (!std::numeric_limits<T>::is_integer || B <= std::numeric_limits<T>::digits));
   private:
     struct node {
       node* ch[2] = {};

@@ -217,21 +217,20 @@ public:
   // path from (0,0) to (n,m) with y <= x+k
   T Path_lower(int n, int m, int k) {
     assert(n >= 0 && m >= 0);
-    if(k < 0 || m > n+k) return T(0);
+    if(k < 0 || m > 1LL*n+k) return T(0);
     if(k >= m) return nCk(n+m,n);
     return nCk(n+m,n) - nCk(n+m,n+k+1);
   }
   // path from (0,0) to (n,m) with x+l <= y <= x+k
   T Path_between(int n, int m, int l, int k) {
     assert(n >= 0 && m >= 0);
-    if(l > 0 || k < 0 || m > n+k || m < n+l) return T(0);
+    if(l > 0 || k < 0 || m > 1LL*n+k || m < 1LL*n+l) return T(0);
     if(l == k) return n || m ? T(0) : T(1); // l = k = 0
-    int p = k - l + 2;
+    long long p = 1LL*k-l+2;
     T res = 0;
-    int r1 = m % p;
-    int r2 = (m-l+1) % p;
-    for(int x = r1; x <= n+m; x += p) res += nCk(n+m, x);
-    for(int x = r2; x <= n+m; x += p) res -= nCk(n+m, x);
+    long long r1 = m%p, r2 = (1LL*m-l+1)%p;
+    for(long long x = r1; x <= n+m; x += p) res += nCk(n+m,x);
+    for(long long x = r2; x <= n+m; x += p) res -= nCk(n+m,x);
     return res;
   }
   // Narayana number

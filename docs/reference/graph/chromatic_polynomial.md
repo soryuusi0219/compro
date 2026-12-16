@@ -6,7 +6,7 @@
 
 独立集合の表は、集合から1頂点を除いたときの表と、その頂点の隣接ビット列から作る。
 
-小さいグラフの彩色多項式をFormalPowerSeriesで返す。指数時間のため頂点数を小さくする。
+小さいグラフの彩色多項式を `FormalPowerSeries` で返す。各下降階乗の係数は頂点集合を非空独立集合へ分割する方法の数。係数の計算に除算を使わないため、標数が頂点数以下の体や合成数法にも対応する。指数時間のため頂点数を小さくする。
 
 ## インターフェース
 
@@ -23,7 +23,7 @@ FormalPowerSeries<T> chromatic_polynomial(const vector<vector<INT>>& G);
 
 ## 計算量
 
-部分集合を使う指数時間。安全な上界は O(poly(V) 3^V)、空間 O(poly(V) 2^V)。係数演算コストを別途加える。
+頂点数 V に対し O(V² 2^V) 回の係数演算、O(V 2^V) 空間を上界とする。
 
 ## 依存関係
 
@@ -34,3 +34,5 @@ FormalPowerSeries<T> chromatic_polynomial(const vector<vector<INT>>& G);
 ## Verify・利用例
 
 - [`library_checker/chromatic_polynomial`](../../../verify/library_checker/graph/chromatic_polynomial.cpp)
+
+- [`unit/graph_misc`](../../../verify/unit/graph_misc.cpp)

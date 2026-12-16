@@ -1,6 +1,8 @@
 // https://github.com/soryuusi0219/compro/blob/main/library/tree/steiner_tree.hpp
 #pragma once
 #include <algorithm>
+#include <cassert>
+#include <limits>
 #include <functional>
 #include <queue>
 #include <tuple>
@@ -14,7 +16,7 @@ namespace soryuusi {
 
 using namespace std;
 
-template<class T, T e = 0, T infty = 1ll << 60, class INT = int>
+template<class T, T e = 0, T infty = static_cast<T>(std::min<long double>(1LL<<60,std::numeric_limits<T>::max()/2)), class INT = int>
 struct steiner_tree{
   int n;
   static_graph<T> G;
@@ -26,6 +28,7 @@ struct steiner_tree{
   pair<T,vector<tuple<INT,INT,T>>> solve(const vector<INT>& terminals){
     G.build();
     int k = terminals.size();
+    assert(k < 31);
     int K = 1 << k;
     if(k <= 1) return {e,{}};
     vector<vector<T>> dp(K);
@@ -57,33 +60,50 @@ struct steiner_tree{
         const auto [cost,v] = heap.back();
         heap.pop_back();
         if(distances[v] < cost) continue;
+        int edge = 0;
         for(const auto& [to,w] : G[v]){
           const T candidate = cost+w;
           if(candidate < distances[to]){
             distances[to] = candidate;
-            back[to] = {K,v};
+            back[to] = {~edge,v};
             heap.emplace_back(candidate,to);
             push_heap(heap.begin(),heap.end(),compare);
           }
+          ++edge;
         }
       }
     }
     T resval = dp[K-1][terminals[0]];
     if(resval == infty) return {resval,{}};
-    vector<tuple<INT,INT,T>> resedges;
+    vector<vector<pair<int,T>>> incoming(n);
     queue<pair<int,int>> q;
     q.push({K-1,terminals[0]});
     while(!q.empty()){
       auto [s,v] = q.front(); q.pop();
       if(!s || (soryuusi::popcount(static_cast<unsigned>(s)) == 1 && terminals[soryuusi::countr_zero(static_cast<unsigned>(s))] == v)) continue;
       auto [i,j] = dp_back[s][v];
-      if(i == K){
-        resedges.push_back({v,j, dp[s][v]-dp[s][j]});
+      if(i < 0){
+        const auto [to,weight] = G[j].begin()[~i];
+        assert(to == v);
+        incoming[v].emplace_back(j,weight);
         q.push({s,j});
       }
-      else if(i < K){
+      else {
         q.push({i,v});
         q.push({j,v});
+      }
+    }
+    vector<tuple<INT,INT,T>> resedges;
+    vector<bool> seen(n);
+    vector<int> traversal{static_cast<int>(terminals[0])};
+    seen[terminals[0]] = true;
+    // Keep a tree of original edges directed toward the first terminal.
+    for(size_t i = 0; i < traversal.size(); ++i) {
+      const int v = traversal[i];
+      for(const auto& [from,cost] : incoming[v]) if(!seen[from]) {
+        seen[from] = true;
+        traversal.push_back(from);
+        resedges.emplace_back(from,v,cost);
       }
     }
     return {resval,resedges};

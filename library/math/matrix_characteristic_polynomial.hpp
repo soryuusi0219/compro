@@ -14,16 +14,15 @@ vector<T> characteristic_polynomial(Matrix<T> matrix) {
   assert(matrix.height() == matrix.width());
   int n = matrix.height();
   for(int i = 0; i+2 < n; ++i) {
-    int pivot = i+1;
-    while(pivot < n && internal::matrix_is_zero(matrix[pivot][i])) ++pivot;
-    if(pivot == n) continue;
+    const int pivot = internal::matrix_pivot(matrix,i+1,i);
+    if(pivot == -1) continue;
     if(pivot != i+1) {
       swap(matrix[pivot],matrix[i+1]);
       for(int j = 0; j < n; ++j) swap(matrix[j][pivot],matrix[j][i+1]);
     }
     T inverse = T(1)/matrix[i+1][i];
     for(int j = i+2; j < n; ++j) {
-      if(internal::matrix_is_zero(matrix[j][i],matrix[i+1][i])) continue;
+      if(matrix[j][i] == T(0)) continue;
       T coefficient = matrix[j][i]*inverse;
       for(int k = i; k < n; ++k) matrix[j][k] -= coefficient*matrix[i+1][k];
       for(int k = 0; k < n; ++k) matrix[k][i+1] += coefficient*matrix[k][j];

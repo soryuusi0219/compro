@@ -39,6 +39,7 @@ struct Interval_Heap{
       int k = down(i);
       if(k != i) up(k,i);
     }
+    if(n & 1) up(n-1); // The last singleton belongs to both heaps.
   }
   void pop_min(){
     assert (n > 0);

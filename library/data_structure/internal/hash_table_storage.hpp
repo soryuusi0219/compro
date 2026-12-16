@@ -19,7 +19,8 @@ class HashTableStorage {
   std::size_t mask;
   std::vector<unsigned char> tags;
   std::vector<K> keys;
-  std::vector<V> values;
+  struct Slot { V data{}; };
+  std::vector<Slot> values;
 
   template<bool Insert>
   std::size_t find(K k, auto initial) {
@@ -36,7 +37,7 @@ class HashTableStorage {
     }
     if constexpr(Insert) {
       keys[i] = k;
-      values[i] = initial();
+      values[i].data = initial();
       tags[i] = tag;
       return i;
     }
@@ -58,7 +59,7 @@ public:
 
   std::size_t end() const { return tags.size(); }
   decltype(auto) key(std::size_t i) const { return keys[i]; }
-  decltype(auto) value(std::size_t i) { return values[i]; }
+  V& value(std::size_t i) { return values[i].data; }
 };
 
 }  // namespace soryuusi::internal

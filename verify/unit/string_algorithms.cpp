@@ -55,6 +55,10 @@ void test_lyndon(){
 }
 
 void test_aho(){
+  soryuusi::AhoCorasick<> many;
+  for(int i = 0; i < 50000; ++i) many.insert(std::string("a"));
+  many.build();
+  assert(many.query(std::string(50000,'a')) == 2500000000LL);
   soryuusi::AhoCorasick<> aho;
   const std::vector<std::string> patterns{"","aba","ba","a","aba","cb","ac"};
   for(const auto& pattern : patterns) aho.insert(pattern);

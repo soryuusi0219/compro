@@ -16,7 +16,7 @@ vector<T> min_plus_convolution_conv_conv(const vector<T>& a, const vector<T>& b,
   vector<T> c(n+m-1);
   c[0] = a[0] + b[0];
   for(int i = 1, j = 1; i < n || j < m;){
-    if(j == m || (i < n && comp(a[i]-a[i-1],b[j]-b[j-1]))){
+    if(j == m || (i < n && comp(a[i]+b[j-1],a[i-1]+b[j]))){
       c[i+j-1] = a[i] + b[j-1];
       ++i;
     }else{

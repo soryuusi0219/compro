@@ -2,6 +2,8 @@
 #pragma once
 #include <algorithm>
 #include <cassert>
+#include <limits>
+#include <type_traits>
 #include <utility>
 #include <vector>
 #include "dynamic_bit_vector.hpp"
@@ -12,6 +14,7 @@ using namespace std;
 
 template<class T, int B = 31>
 struct DynamicWavelet{
+  static_assert(B > 0 && (!std::numeric_limits<T>::is_integer || B <= std::numeric_limits<T>::digits));
   private:
     int n;
     int z[B];
@@ -116,6 +119,9 @@ struct DynamicWavelet{
 
     int rank(int l, int r, T x){
       assert(0 <= l && l <= r && r <= n);
+      if constexpr(std::is_signed_v<T>) if(x < 0) return 0;
+      if constexpr(std::is_integral_v<T> && B < std::numeric_limits<T>::digits)
+        if(x >> B) return 0;
       for(int k = B-1; k >= 0 && l != r; --k){
         auto [l0,r0] = data[k].rank_pair(l,r);
         if((x >> k) & 1) l += z[k] - l0, r += z[k] - r0;
@@ -138,6 +144,10 @@ struct DynamicWavelet{
 
     int count_lt(int l, int r, T x){
       assert(0 <= l && l <= r && r <= n);
+      if constexpr(std::is_integral_v<T>){
+        if(x <= 0) return 0;
+        if constexpr(B < std::numeric_limits<T>::digits) if(x >> B) return r-l;
+      }
       int res = 0;
       for(int k = B-1; k >= 0 && l != r; --k){
         auto [l0,r0] = data[k].rank_pair(l,r);

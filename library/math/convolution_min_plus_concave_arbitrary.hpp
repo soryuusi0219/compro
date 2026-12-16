@@ -14,11 +14,16 @@ using namespace std;
 
 //c_k = min_{k=i+j}(a_i+b_j), a:concave, b:arbitrary
 template<class T, class Compare = less<T>>
-vector<T> min_plus_convolution_conc_arb(const vector<T> A, const vector<T> B, const Compare &comp = Compare(), T INF = numeric_limits<T>::max()){
+vector<T> min_plus_convolution_conc_arb(const vector<T> A, const vector<T> B, const Compare &comp = Compare(), [[maybe_unused]] T INF = numeric_limits<T>::max()){
   int n = A.size();
   int m = B.size();
   int h = n+m-1;
-  vector<T> c(h,INF);
+  if(!n || !m) return {};
+  vector<T> c(h,A[0]+B[0]);
+  for(int i = 0; i < h; ++i){
+    int j = min(i,n-1);
+    c[i] = A[j]+B[i-j];
+  }
   if(n == 1){
     for(int i = 0; i < m; ++i) c[i] = A[0] + B[i];
     return c;

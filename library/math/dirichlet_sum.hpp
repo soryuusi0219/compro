@@ -462,8 +462,8 @@ public:
     assert(1 <= k && k <= 5);
     if(k == 1) return Dirichlet_Sum([](long long x) -> T{return x;}, [](long long x) -> T{T tx = x; return tx*(tx+1)/2;}, true);
     else if(k == 2) return Dirichlet_Sum([](long long x) -> T{T tx = x; return tx*tx;}, [](long long x) -> T{T tx = x; return tx*(tx+1)*(tx*2+1)/6;}, true);
-    else if(k == 3) return Dirichlet_Sum([](long long x) -> T{T tx = x; return tx*tx*tx;}, [](long long x) -> T{T tx = x; return tx*(tx+1)*(tx+1)/4;}, true);
-    else if(k == 4) return Dirichlet_Sum([](long long x) -> T{T tx = x; return tx*tx*tx*tx;}, [](long long x) -> T{T tx = x; return tx*(tx+1)*(tx*2+1)*(3*tx*(tx+1)+1)/30;}, true);
+    else if(k == 3) return Dirichlet_Sum([](long long x) -> T{T tx = x; return tx*tx*tx;}, [](long long x) -> T{T tx = x; return tx*tx*(tx+1)*(tx+1)/4;}, true);
+    else if(k == 4) return Dirichlet_Sum([](long long x) -> T{T tx = x; return tx*tx*tx*tx;}, [](long long x) -> T{T tx = x; return tx*(tx+1)*(tx*2+1)*(3*tx*(tx+1)-1)/30;}, true);
     else return Dirichlet_Sum([](long long x) -> T{T tx = x; return tx*tx*tx*tx*tx;}, [](long long x) -> T{T tx = x; return tx*tx*(tx+1)*(tx+1)*(2*tx*tx+2*tx-1)/12;}, true);
   }
   T getN(){return au[0];}

@@ -94,7 +94,7 @@ struct MergeSortTree_Segtree{
     return data.prod((b-1)*n+l,(b-1)*n+r);
   }
 
-  S prod_interval(int l, int r, S lo, S up, bool mn_inclusive = true, bool mx_inclusive = false){
+  S prod_interval(int l, int r, const Key& lo, const Key& up, bool mn_inclusive = true, bool mx_inclusive = false){
     assert(0 <= l && l <= r && r <= n);
     auto bounds = [&](int a,int b) {
       auto begin = key.begin();

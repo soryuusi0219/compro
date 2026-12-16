@@ -2,10 +2,7 @@
 #pragma once
 #include <algorithm>
 #include <cassert>
-#include <cmath>
 #include <deque>
-#include <limits>
-#include <queue>
 #include <utility>
 #include <vector>
 
@@ -76,7 +73,7 @@ struct PiecewiseLinearFunction {
     vector<T> res;
     T current_y = init_y;
     for(const auto& seg : segments) {
-      for(int i = 0; i < seg.length; ++i){
+      for(T i = 0; i < seg.length; ++i){
         res.push_back(current_y);
         current_y += seg.slope;
       }
@@ -138,7 +135,8 @@ struct PiecewiseLinearFunction {
     T F_right = F.get_right(), G_right = G.get_right();
     T max_left = max(F_left, G_left);
     T min_right = min(F_right, G_right);
-    if(max_left >= min_right) return PiecewiseLinearFunction(0,0);
+    if(max_left > min_right) return PiecewiseLinearFunction(0,0);
+    if(max_left == min_right) return {max_left,a*F.eval(max_left)+b*G.eval(max_left)};
     if(F_left < max_left) F.pop_front(max_left - F_left);
     if(G_left < max_left) G.pop_front(max_left - G_left);
     if(F_right > min_right) F.pop_back(F_right - min_right);
@@ -216,7 +214,8 @@ struct PiecewiseLinearFunction {
     T F_right = F.get_right(), G_right = G.get_right();
     T max_left = max(F_left, G_left);
     T min_right = min(F_right, G_right);
-    if(max_left >= min_right) return PiecewiseLinearFunction(max_left, 0);
+    if(max_left > min_right) return PiecewiseLinearFunction(max_left,0);
+    if(max_left == min_right) return {max_left,max(a*F.eval(max_left),b*G.eval(max_left))};
     if(F_left < max_left) F.pop_front(max_left - F_left);
     if(G_left < max_left) G.pop_front(max_left - G_left);
     if(F_right > min_right) F.pop_back(F_right - min_right);
@@ -252,56 +251,91 @@ struct PiecewiseLinearFunction {
   static PiecewiseLinearFunction pointwise_max(const PiecewiseLinearFunction& f, const PiecewiseLinearFunction& g) {return max_of_scalar_multiple(f, g, 1, 1);}
   static PiecewiseLinearFunction pointwise_min(const PiecewiseLinearFunction& f, const PiecewiseLinearFunction& g) {return -max_of_scalar_multiple(f, g, -1, -1);}
 
-  // max_t f(t) + g(x-t), O((N+M)^2 log(N+M))
+  // max_t f(t) + g(x-t) on the sum of the two integer domains.
   static PiecewiseLinearFunction max_plus_convolution(const PiecewiseLinearFunction& F, const PiecewiseLinearFunction& G) {
-    if(!F.size()) {
-      auto res = G;
-      return res.shift(F.start_x,F.init_y);
+    if(F.segments.empty()){
+      auto result = G;
+      return result.shift(F.start_x,F.init_y);
     }
-    if(!G.size()) {
-      auto res = F;
-      return res.shift(G.start_x,G.init_y);
+    if(G.segments.empty()){
+      auto result = F;
+      return result.shift(G.start_x,G.init_y);
     }
-
-    // static const T MAX_Y = numeric_limits<T>::max() / 2;
-    static const T MAX_Y = 10000;
-    T F_len = F.get_len(), G_len = G.get_len();
-
-    vector<PiecewiseLinearFunction> Fcts(F.size()+G.size()+2);
-    Fcts[0] = F;
-    Fcts[0].push_front(G_len,0,MAX_Y);
-    Fcts[0].push_back(0,0,-MAX_Y);
-    Fcts[0].push_back(G_len-1,0,0);
-    Fcts[G.size()+1] = G;
-    Fcts[G.size()+1].push_front(F_len,0,MAX_Y);
-    Fcts[G.size()+1].push_back(0,0,-MAX_Y);
-    Fcts[G.size()+1].push_back(F_len-1,0,0);
-    for(size_t i = 0; i < G.size(); ++i) Fcts[i+1] = Fcts[0];
-    for(size_t i = 0; i < F.size(); ++i) Fcts[i+G.size()+2] = Fcts[G.size()+1];
-
-    int cur = 0;
-    T cur_x = G.start_x, cur_y = G.init_y;
-    Fcts[cur++].shift(cur_x, cur_y);
-    for(auto seg : G.segments) {
-      cur_x += seg.length, cur_y += seg.slope * seg.length + seg.jump;
-      Fcts[cur++].shift(cur_x, cur_y);
+    struct Line {
+      T l, r, y, slope;
+      T at(T x) const { return y+slope*(x-l); }
+    };
+    auto lines = [](const PiecewiseLinearFunction& f){
+      vector<Line> result;
+      result.reserve(f.size()+1);
+      T x = f.start_x, y = f.init_y;
+      for(const auto& [length,slope,jump] : f.segments){
+        result.push_back({x,x+length,y,slope});
+        x += length;
+        y += length*slope+jump;
+      }
+      result.push_back({x,x+1,y,0});
+      return result;
+    };
+    auto f = lines(F), g = lines(G);
+    auto merge = [](const vector<Line>& a, const vector<Line>& b){
+      vector<Line> result;
+      auto append = [&](const Line& line, T l, T r){
+        if(l == r) return;
+        T y = line.at(l);
+        if(!result.empty() && result.back().r == l && result.back().slope == line.slope && result.back().at(l) == y) result.back().r = r;
+        else result.push_back({l,r,y,line.slope});
+      };
+      size_t i = 0, j = 0;
+      T x = min(a[0].l,b[0].l);
+      while(i < a.size() && j < b.size()){
+        const auto& u = a[i];
+        const auto& v = b[j];
+        T l = max(u.l,v.l), r = min(u.r,v.r);
+        if(u.l < v.l) append(u,max(x,u.l),min(u.r,l));
+        if(v.l < u.l) append(v,max(x,v.l),min(v.r,l));
+        l = max(x,l);
+        if(l < r){
+          const Line *first = &u, *last = &v;
+          if(first->at(l) < last->at(l)) swap(first,last);
+          if(first->at(r-1) >= last->at(r-1)) append(*first,l,r);
+          else {
+            T mid = l+(first->at(l)-last->at(l))/(last->slope-first->slope)+1;
+            append(*first,l,mid);
+            append(*last,mid,r);
+          }
+        }
+        x = r;
+        if(u.r == r) ++i;
+        if(v.r == r) ++j;
+      }
+      while(i < a.size()) {append(a[i],max(x,a[i].l),a[i].r); ++i;}
+      while(j < b.size()) {append(b[j],max(x,b[j].l),b[j].r); ++j;}
+      return result;
+    };
+    auto envelope = [&](auto&& self, size_t l, size_t r) -> vector<Line> {
+      if(r-l == 1){
+        const Line *a = &f[l/g.size()], *b = &g[l%g.size()];
+        if(a->slope < b->slope) swap(a,b);
+        // Give as much of x-(a.l+b.l) as possible to the steeper segment.
+        T left = a->l+b->l, y = a->y+b->y;
+        T len = a->r-a->l, rest = b->r-b->l-1;
+        vector<Line> result{{left,left+len,y,a->slope}};
+        if(rest) result.push_back({left+len,left+len+rest,y+(len-1)*a->slope+b->slope,b->slope});
+        return result;
+      }
+      size_t m = l+(r-l)/2;
+      return merge(self(self,l,m),self(self,m,r));
+    };
+    auto result = envelope(envelope,0,f.size()*g.size());
+    PiecewiseLinearFunction out(result.front().l,result.front().y);
+    for(size_t i = 0; i+1 < result.size(); ++i){
+      const auto& line = result[i];
+      out.push_back(line.r-line.l,line.slope,result[i+1].y-line.at(line.r));
     }
-    cur_x = F.start_x, cur_y = F.init_y;
-    Fcts[cur++].shift(cur_x, cur_y);
-    for(auto seg : F.segments) {
-      cur_x += seg.length, cur_y += seg.slope * seg.length + seg.jump;
-      Fcts[cur++].shift(cur_x, cur_y);
-    }
-
-    auto cmp = [&](const PiecewiseLinearFunction& f, const PiecewiseLinearFunction& g) -> bool {return f.size() > g.size();};
-    priority_queue<PiecewiseLinearFunction, vector<PiecewiseLinearFunction>, decltype(cmp)> que(cmp,Fcts);
-
-    while(que.size() > 1){
-      auto H1 = que.top(); que.pop();
-      auto H2 = que.top(); que.pop();
-      que.push(pointwise_max(H1,H2));
-    }
-    return que.top();
+    const auto& last = result.back();
+    out.push_back(last.r-last.l-1,last.slope);
+    return out;
   }
 };
 

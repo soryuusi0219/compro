@@ -22,7 +22,7 @@ class NodeRoot {
 #endif
 public:
   NodeRoot() = default;
-  friend bool operator==(const NodeRoot&, const NodeRoot&) = default;
+  friend bool operator==(const NodeRoot& a, const NodeRoot& b) { return a.ptr == b.ptr; }
 };
 
 // Blocks grow from eight to 1024 slots and keep node addresses stable.

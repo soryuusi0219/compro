@@ -1,6 +1,7 @@
 // https://github.com/soryuusi0219/compro/blob/main/library/math/light/fps_light.hpp
 #pragma once
 #include <algorithm>
+#include <cassert>
 #include <cmath>
 #include <vector>
 
@@ -12,7 +13,6 @@ namespace soryuusi {
 using namespace std;
 using ll = long long;
 using vll = vector<ll>;
-#define rep(i, n) for(ll i=0;i<(ll)(n);i++)
 
 template <class Mint, internal::is_static_modint_like_t<Mint>* = nullptr>
 struct FPS : vector<Mint>{
@@ -25,25 +25,25 @@ struct FPS : vector<Mint>{
   using vm::insert;
   using vm::resize;
   using vm::size;
-  FPS(const vm& v){resize(v.size());rep(i,v.size()) (*this)[i] = v[i];}
-  FPS(const vll& v){resize(v.size());rep(i,v.size()) (*this)[i] = v[i];}
+  FPS(const vm& v){resize(v.size());for(size_t i = 0; i < v.size(); ++i) (*this)[i] = v[i];}
+  FPS(const vll& v){resize(v.size());for(size_t i = 0; i < v.size(); ++i) (*this)[i] = v[i];}
   FPS operator+=(const FPS& x){
     if(x.size() > size()) resize(x.size());
-    rep(i,x.size()) (*this)[i]+=x[i];
+    for(size_t i = 0; i < x.size(); ++i) (*this)[i]+=x[i];
     return *this;
   }
   FPS operator-=(const FPS& x){
     if(x.size() > size()) resize(x.size());
-    rep(i,x.size()) (*this)[i]-=x[i];
+    for(size_t i = 0; i < x.size(); ++i) (*this)[i]-=x[i];
     return *this;
   }
-  FPS operator*=(const mint& m){
-    rep(i,size()) (*this)[i] *= m;
+  FPS operator*=(mint m){
+    for(size_t i = 0; i < size(); ++i) (*this)[i] *= m;
     return *this;
   }
   FPS operator/=(const mint& m){
     mint mi = m.inv(); 
-    rep(i,size()) (*this)[i] *= mi;
+    for(size_t i = 0; i < size(); ++i) (*this)[i] *= mi;
     return *this;
   }
   FPS operator+(const FPS& x) const {return FPS(*this)+=x;}
@@ -64,6 +64,7 @@ struct FPS : vector<Mint>{
   
   FPS inv(ll N = -1) const {
     if(N == -1) N = size();
+    if(N == 0) return {};
     FPS g = {front().inv()};
     ll k = 1;
     while(k < N){
@@ -76,22 +77,24 @@ struct FPS : vector<Mint>{
   FPS diff() const {
     if(size() == 0) return {};
     FPS res(begin()+1, end());
-    rep(i,res.size()) res[i] *= i+1;
+    for(size_t i = 0; i < res.size(); ++i) res[i] *= i+1;
     return res;
   }
   FPS integral() const {
     FPS ret(*this);
-    rep(i,size()) ret[i] /= (i+1);
+    for(size_t i = 0; i < size(); ++i) ret[i] /= (i+1);
     ret.insert(ret.begin(),0);
     return ret;
   }
   FPS log(ll N = -1) const {
+    if(N == 0 || (N < 0 && size() == 0)) return {};
     FPS res(*this);
     if(N >= 0) res.resize(N);
     return (res.diff()/res).integral();
   }
   FPS exp(ll N = -1) const {
     if(N == -1) N = size();
+    if(N == 0) return {};
     FPS g = {1};
     ll k = 1;
     while(k < N){
@@ -103,10 +106,23 @@ struct FPS : vector<Mint>{
   }
   FPS pow(ll k, ll N = -1) const {
     if(N == -1) N = size();
-    mint a = front();
-    FPS ret(*this);
-    ret.resize(N);
-    return ((ret/a).log(N)*mint(k)).exp(N) * a.pow(k);
+    assert(k >= 0);
+    if(N == 0) return {};
+    if(k == 0){
+      FPS result(N);
+      result[0] = 1;
+      return result;
+    }
+    ll first = 0;
+    while(first < N && first < (ll)size() && (*this)[first] == mint(0)) ++first;
+    if(first > (N-1)/k || first == (ll)size()) return FPS(N);
+    const ll shift = first*k, precision = N-shift;
+    const mint a = (*this)[first];
+    FPS result(begin()+first,end());
+    result.resize(precision);
+    result = ((result/a).log(precision)*mint(k)).exp(precision)*a.pow(k);
+    result.insert(result.begin(),shift,mint(0));
+    return result;
   }
 };
 

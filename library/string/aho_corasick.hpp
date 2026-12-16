@@ -88,8 +88,8 @@ struct AhoCorasick{
       for(C ch : s) p = next[p][ch - MIN_CHARCTER];
       return p;
     }
-    int query(const VC& s, int p = 0){
-      int res = 0;
+    long long query(const VC& s, int p = 0){
+      long long res = 0;
       for(C ch : s) {
         p = next[p][ch - MIN_CHARCTER];
         res += cnt[p];

@@ -14,6 +14,7 @@ using namespace std;
 
 template<class T, int B = 31>
 struct Wavelet{
+  static_assert(B > 0 && (!std::numeric_limits<T>::is_integer || B <= std::numeric_limits<T>::digits));
   private:
     int n;
     int z[B];

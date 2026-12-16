@@ -1,6 +1,6 @@
 // https://github.com/soryuusi0219/compro/blob/main/library/math/min_mod_linear.hpp
 #pragma once
-#include <numeric>
+#include <cassert>
 #include <utility>
 #include <vector>
 
@@ -14,7 +14,12 @@ using namespace std;
 template<class INT = long long>
 pair<vector<INT>,vector<INT>> ModLinearPrefixMinimum(INT a, INT b, INT m){
   vector<INT> vx = {0}, vdx;
-  INT g = gcd(a, m);
+  INT g = m;
+  for(INT v = a; v;){
+    INT next = g%v;
+    g = v;
+    v = next;
+  }
   a /= g, b /= g, m /= g;
   INT p = 0, q = 1, r = 1, s = 1;
   INT dl = m - a, dr = a;
@@ -47,19 +52,25 @@ pair<vector<INT>,vector<INT>> ModLinearPrefixMinimum(INT a, INT b, INT m){
  */
 template<class INT = long long>
 pair<INT,INT> MinModLinear(INT a, INT b, INT m, INT l, INT r){
-  if((a %= m) < 0) a += m;
-  if(((b += a*l) %= m) < 0) b += m;
-  r -= l;
-  auto [vx,vdx] = ModLinearPrefixMinimum(a,b,m);
-  INT x = 0;
+  assert(m > 0 && l < r);
+  using Wide = __int128_t;
+  auto normalize = [&](Wide x) {
+    x %= m;
+    return x < 0 ? x+m : x;
+  };
+  const Wide aa = normalize(a);
+  const Wide bb = (static_cast<__uint128_t>(aa)*normalize(l)+normalize(b))%m;
+  Wide len = Wide(r)-l;
+  auto [vx,vdx] = ModLinearPrefixMinimum(aa,bb,Wide(m));
+  Wide x = 0;
   for(int i = 1; i < (int)vx.size(); ++i){
-    if(vx[i] >= r){
-      x += (r-x-1) / vdx[i-1] * vdx[i-1];
+    if(vx[i] >= len){
+      x += (len-x-1) / vdx[i-1] * vdx[i-1];
       break;
     }
     x = vx[i];
   }
-  return {x+l, (a*x+b)%m};
+  return {static_cast<INT>(x+l),static_cast<INT>((static_cast<__uint128_t>(aa)*x+bb)%m)};
 }
 
 }  // namespace soryuusi

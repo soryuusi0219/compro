@@ -65,12 +65,12 @@ inline std::pair<INT, INT> crt(const std::vector<INT>& r, const std::vector<INT>
 
         auto [g, im] = internal::inv_gcd(m0, m1);
         const INT u1 = m1 / g;
-        if ((r1 - r0) % g != 0) return {0, 0};
-        const INT x = (r1 - r0) / g % u1 * im % u1;
-
-        r0 += x * m0;
+        const __int128_t difference = static_cast<__int128_t>(r1)-r0;
+        if (difference % g != 0) return {0, 0};
+        const INT residue = internal::safe_mod(difference/g,u1);
+        const INT x = static_cast<__uint128_t>(residue)*im%u1;
+        r0 += x*m0;
         m0 *= u1;
-        if (r0 < 0) r0 += m0;
     }
     return {r0, m0};
 }
@@ -78,18 +78,18 @@ inline std::pair<INT, INT> crt(const std::vector<INT>& r, const std::vector<INT>
 template<typename INT>
 constexpr INT floor_sum(INT n, INT m, INT a, INT b) {
     assert(0 <= n && 1 <= m && 0 <= a && 0 <= b);
-    INT ans = 0;
+    __uint128_t ans = 0;
     while (true) {
         if (a >= m) {
-            ans += (n - 1) * n * (a / m) / 2;
+            ans += n ? (static_cast<__uint128_t>(n-1)*n/2)*(a/m) : 0;
             a %= m;
         }
         if (b >= m) {
-            ans += n * (b / m);
+            ans += static_cast<__uint128_t>(n)*(b/m);
             b %= m;
         }
-        const INT y_max = a * n + b;
-        if (y_max < m) break;
+        const __uint128_t y_max = static_cast<__uint128_t>(a)*n+b;
+        if (y_max < static_cast<__uint128_t>(m)) break;
         n = y_max / m;
         b = y_max % m;
         std::swap(m, a);

@@ -2,6 +2,7 @@
 #include <array>
 #include <cassert>
 #include <iostream>
+#include <limits>
 #include <numeric>
 #include <random>
 #include <string>
@@ -214,6 +215,14 @@ void test_range_set_doubling() {
 }  // namespace
 
 int main() {
+  soryuusi::SegtreeBeatsChminChmaxAdd<int,long long> extremes(std::vector<int>{0,1500000000,10,10});
+  extremes.chmin(0,2,3);
+  extremes.chmax(0,4,5);
+  assert(extremes.prod(0,4).sum == 30);
+  extremes.chmin(0,4,std::numeric_limits<int>::lowest());
+  assert(extremes.prod(0,4).sum == 4LL*std::numeric_limits<int>::lowest());
+  extremes.chmax(0,4,std::numeric_limits<int>::max());
+  assert(extremes.prod(0,4).sum == 4LL*std::numeric_limits<int>::max());
   test_fenwick_and_sparse();
   test_range_set_doubling();
   for(int n : {0,1,2,3,7,8,9,15,16,17,31,32,33}) {

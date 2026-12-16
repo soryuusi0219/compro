@@ -222,6 +222,14 @@ int main(){
   iterates<Native>(); iterates<CRT>(); iterates<Ring>(); iterates<Wide>();
   arithmetic<Native>(); arithmetic<CRT>();
   polynomial_prefix_sums<Native>(); polynomial_prefix_sums<CRT>();
+  using Fps = soryuusi::FormalPowerSeries<Native>;
+  const Fps a{1,0,0,0,0,0,0,1}, b{1,0,0,1,0,0,2};
+  assert(a.resultant(b) == Native(142));
+  assert(b.resultant(a) == Native(142));
+  assert((Fps{-1,1}.resultant(Fps{-2,1}) == Native(-1)));
+  assert((Fps{-2,1}.resultant(Fps{-1,1}) == Native(1)));
+  const auto roots = soryuusi::FormalPowerSeries<Wide>{-1,0,1}.FindRoot();
+  assert(roots.size() == 2 && roots[0]+roots[1] == Wide(0) && roots[0]*roots[1] == Wide(-1));
   shortest_recurrences();
   recurrence_terms<Native,true>(); recurrence_terms<CRT,true>();
   recurrence_terms<Ring,false>();

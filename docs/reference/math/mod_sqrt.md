@@ -30,7 +30,7 @@ constexpr Mint modsqrt(Mint a);
 
 ## 計算量
 
-最悪 O(log² p) 回程度のmod乗算、O(1) 空間。pは素数。
+最小の平方非剰余を z とすると、素数法 p に対して探索を含め O(z log p + log² p) 時間、O(1) 空間。
 
 ## 依存関係
 

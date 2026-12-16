@@ -36,7 +36,7 @@ struct Dynamic_LiChaoTree{
     static bool can_split(X l, X r){
       if constexpr(is_integral_v<X> && !is_same_v<X,bool>){
         using U = make_unsigned_t<X>;
-        return static_cast<U>(U(r)-U(l)) > std::max(U(EPS),U(1));
+        return static_cast<U>(U(r)-U(l)) > U(1);
       } else {
         return r-l > EPS;
       }
@@ -60,7 +60,9 @@ struct Dynamic_LiChaoTree{
         node* current = *link;
         Y old_left = current->L.get(l), new_left = line.get(l);
         bool left = CompareY()(new_left,old_left);
-        if(!can_split(l,r) || left == CompareY()(line.get(r),current->L.get(r))){
+        X last = r;
+        if constexpr(is_integral_v<X> && !is_same_v<X,bool>) --last;
+        if(!can_split(l,r) || left == CompareY()(line.get(last),current->L.get(last))){
           if(left) current->L = std::move(line);
           return;
         }

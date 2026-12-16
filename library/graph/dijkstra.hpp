@@ -54,6 +54,7 @@ struct Dijkstra{
     return d;
   }
   vector<int> path(int v){
+    if(!(d[v] < INF)) return {};
     vector<int> res = {v};
     while(from[v] != -1){
       v = from[v];

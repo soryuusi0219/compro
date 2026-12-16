@@ -6,6 +6,8 @@
 
 和・最小最大・出現回数・ペア和・アフィン合成の定番Segtree設定。基底Segtreeの操作を継承する。
 
+最小・最大テンプレートの空区間で返す既定の単位元は、それぞれ型の `max()`・`lowest()`。
+
 ## インターフェース
 
 ```cpp
@@ -53,9 +55,9 @@ static constexpr S (*op)(S,S) = [](S x, S y)->S;
 static constexpr S (*e)() = []()->S;
 template<class T>
 using SegtreeSum = Segtree<T,internal::segtree_sum<T>::op,internal::segtree_sum<T>::e>;
-template<class T, T INF = std::numeric_limits<T>::max()/2>
+template<class T, T INF = std::numeric_limits<T>::max()>
 using SegtreeMin = Segtree<T,internal::segtree_min<T,INF>::op,internal::segtree_min<T,INF>::e>;
-template<class T, class U = int, T INF = std::numeric_limits<T>::max()/2>
+template<class T, class U = int, T INF = std::numeric_limits<T>::max()>
 struct SegtreeMinCount : internal::segtree_min_count<T,U,INF>::Base;
 using Operations = internal::segtree_min_count<T,U,INF>;
 using Base = typename Operations::Base;
@@ -64,9 +66,9 @@ using Base::Base;
 SegtreeMinCount() = default;
 template<class V> requires std::is_same_v<T,V>
 SegtreeMinCount(const std::vector<V>& v);
-template<class T, T LOWEST = std::numeric_limits<T>::lowest()/2>
+template<class T, T LOWEST = std::numeric_limits<T>::lowest()>
 using SegtreeMax = Segtree<T,internal::segtree_max<T,LOWEST>::op,internal::segtree_max<T,LOWEST>::e>;
-template<class T, class U = int, T LOWEST = std::numeric_limits<T>::lowest()/2>
+template<class T, class U = int, T LOWEST = std::numeric_limits<T>::lowest()>
 struct SegtreeMaxCount : internal::segtree_max_count<T,U,LOWEST>::Base;
 using Operations = internal::segtree_max_count<T,U,LOWEST>;
 using Base = typename Operations::Base;

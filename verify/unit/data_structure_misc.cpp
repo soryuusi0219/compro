@@ -319,6 +319,8 @@ int main() {
   test_bits();
   test_ordered_multiset();
   test_swag();
+  soryuusi::Interval_Heap<int> odd(std::vector<int>{1,1,0});
+  assert(odd.get_min() == 0 && odd.get_max() == 1);
   test_interval_heap(std::less<int>{});
   test_interval_heap(std::greater<int>{});
   test_xor_basis();

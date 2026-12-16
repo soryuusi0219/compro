@@ -16,6 +16,8 @@ vector<T> convolution_bitxor_general(vector<T> a, vector<T> b){
   if(n == 0 || m == 0) return {};
   const int k = soryuusi::bit_width(2U*max(n,m)-1)-1;
   const int K = 1 << k;
+  a.resize(K);
+  b.resize(K);
   vector<T> c(K, 0);
   
   if(k <= 6){

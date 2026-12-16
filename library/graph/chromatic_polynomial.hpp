@@ -1,5 +1,6 @@
 // https://github.com/soryuusi0219/compro/blob/main/library/graph/chromatic_polynomial.hpp
 #pragma once
+#include <cassert>
 #include <vector>
 
 #include "../math/formal_power_series.hpp"
@@ -11,6 +12,7 @@ namespace soryuusi {
 template<typename T, typename INT>
 FormalPowerSeries<T> chromatic_polynomial(const vector<vector<INT>>& G){
   int n = G.size();
+  assert(n <= 30);
   int N = 1 << n;
   vector<unsigned> adjacent(n);
   for(int i = 0; i < n; ++i) for(int j : G[i]){
@@ -25,10 +27,16 @@ FormalPowerSeries<T> chromatic_polynomial(const vector<vector<INT>>& G){
   }
   SetPowerSeries<T> e(N,0);
   e[0] = 1;
-  auto v = power_projection(F,e,n+1);
-  vector<T> x(n+1);
-  for(int i = 0; i <= n; i++) x[i] = i;
-  return FormalPowerSeries<T>::interpolation(x,v);
+  const auto partitions = internal::set_partition_projection(F,e,n);
+  FormalPowerSeries<T> answer(n+1), falling{T(1)};
+  for(int i = 0; i <= n; ++i){
+    for(int j = 0; j <= i; ++j) answer[j] += partitions[i]*falling[j];
+    if(i == n) break;
+    falling.push_back(T(0));
+    for(int j = i+1; j > 0; --j) falling[j] = falling[j-1]-T(i)*falling[j];
+    falling[0] *= -T(i);
+  }
+  return answer;
 }
 
 }  // namespace soryuusi

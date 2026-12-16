@@ -7,6 +7,7 @@
 
 #include <cassert>
 #include <cstdint>
+#include <istream>
 #include <type_traits>
 
 #include "internal/internal_math.hpp"
@@ -506,9 +507,18 @@ using is_dynamic_modint64_t = std::enable_if_t<is_dynamic_modint64<T>::value>;
 
 template <class Stream, class Mint, internal::is_modint_t<Mint>* = nullptr>
 Stream& operator>>(Stream& stream, Mint& value) {
-    long long integer = 0;
-    stream >> integer;
-    value = integer;
+    if constexpr (internal::is_modint64<Mint>::value && std::is_base_of_v<std::ios_base,Stream>) {
+        using Input = std::basic_istream<typename Stream::char_type,typename Stream::traits_type>;
+        typename Input::sentry ready(stream);
+        if (!ready) return stream;
+        const bool negative = stream.peek() == Stream::traits_type::to_int_type(stream.widen('-'));
+        uint64_t integer;
+        if (stream >> integer) value = negative ? -Mint(uint64_t(0)-integer) : Mint(integer);
+    } else {
+        long long integer = 0;
+        stream >> integer;
+        value = integer;
+    }
     return stream;
 }
 

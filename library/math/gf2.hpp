@@ -36,7 +36,7 @@ struct GF2{
   friend GF2& operator+=(GF2& a, GF2 b) { return a = a.x ^ b.x; }
   friend GF2& operator-=(GF2& a, GF2 b) { return a = a.x ^ b.x; }
   friend GF2& operator*=(GF2& a, GF2 b) { return a = mul(a.x,b.x); }
-  friend GF2& operator/=(GF2& a, GF2 b) { return a = mul(a.x, b.inv()); }
+  friend GF2& operator/=(GF2& a, GF2 b) { return a = a / b; }
   friend bool operator==(const GF2& a, const GF2& b) { return a.x == b.x; }
   friend bool operator!=(const GF2& a, const GF2& b) { return a.x != b.x; }
   friend bool operator<(const GF2& a, const GF2& b) { return a.x < b.x; }
@@ -60,7 +60,7 @@ struct GF2{
     return a <<= k;
   }
   
-  GF2 inv() const { assert(x); return pow((1ll << D) - 2); }
+  GF2 inv() const { assert(x); return pow((u64{1} << D) - 2); }
   GF2 pow(u64 b) const {
     GF2 a = *this, c = 1;
     while(b) {

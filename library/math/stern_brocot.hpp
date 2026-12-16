@@ -1,6 +1,7 @@
 // https://github.com/soryuusi0219/compro/blob/main/library/math/stern_brocot.hpp
 #pragma once
 #include <algorithm>
+#include <numeric>
 #include <utility>
 #include <vector>
 
