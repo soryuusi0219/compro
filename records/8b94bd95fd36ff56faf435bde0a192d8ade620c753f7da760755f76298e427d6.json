@@ -1,10 +1,10 @@
 {
-  "commit": "42be88504a0a8ac02683a2b314f9c7232f39c49e",
+  "commit": "4725569d544c87e5080d1ebb4f21e4cc2c813dba",
   "evidence": {
     "exit_code": 1
   },
   "key": "8b94bd95fd36ff56faf435bde0a192d8ade620c753f7da760755f76298e427d6",
-  "origin": "https://github.com/soryuusi0219/compro/actions/runs/49909489523",
+  "origin": "https://github.com/soryuusi0219/compro/actions/runs/49916296480",
   "payload": {
     "conditions": {
       "jobs": 1,
@@ -411,5 +411,5 @@
     "target": "aoj/minimum_cut_lattice"
   },
   "status": "failed",
-  "verified_at": "2026-12-16T21:39:36.694789+00:00"
+  "verified_at": "2026-12-16T22:05:14.670577+00:00"
 }

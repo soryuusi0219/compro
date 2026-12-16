@@ -1,10 +1,10 @@
 {
-  "commit": "42be88504a0a8ac02683a2b314f9c7232f39c49e",
+  "commit": "4725569d544c87e5080d1ebb4f21e4cc2c813dba",
   "evidence": {
     "exit_code": 1
   },
   "key": "1b8b6da3da7b0b5fd4e60ab8108a69887d08be9e78c6616c57db3823c047224a",
-  "origin": "https://github.com/soryuusi0219/compro/actions/runs/49909489523",
+  "origin": "https://github.com/soryuusi0219/compro/actions/runs/49916296480",
   "payload": {
     "conditions": {
       "jobs": 1,
@@ -411,5 +411,5 @@
     "target": "aoj/range_sum_bit_2d"
   },
   "status": "failed",
-  "verified_at": "2026-12-16T21:35:52.548341+00:00"
+  "verified_at": "2026-12-16T22:05:02.093585+00:00"
 }

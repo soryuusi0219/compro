@@ -1,10 +1,10 @@
 {
-  "commit": "42be88504a0a8ac02683a2b314f9c7232f39c49e",
+  "commit": "4725569d544c87e5080d1ebb4f21e4cc2c813dba",
   "evidence": {
     "exit_code": 1
   },
   "key": "adaf85fc9046456559c5209e9876a8d8b44c76b65ef32474f56751f9fb21b177",
-  "origin": "https://github.com/soryuusi0219/compro/actions/runs/49909489523",
+  "origin": "https://github.com/soryuusi0219/compro/actions/runs/49916296480",
   "payload": {
     "conditions": {
       "jobs": 1,
@@ -411,5 +411,5 @@
     "target": "aoj/range_sum_segtree_2d"
   },
   "status": "failed",
-  "verified_at": "2026-12-16T21:35:53.164187+00:00"
+  "verified_at": "2026-12-16T22:05:02.708568+00:00"
 }

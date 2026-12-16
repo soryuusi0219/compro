@@ -1,10 +1,10 @@
 {
-  "commit": "42be88504a0a8ac02683a2b314f9c7232f39c49e",
+  "commit": "4725569d544c87e5080d1ebb4f21e4cc2c813dba",
   "evidence": {
     "exit_code": 1
   },
   "key": "987b37806578ac3e40434e6c7bd9448ef99c1aa5916ce41735977a2667bce8a3",
-  "origin": "https://github.com/soryuusi0219/compro/actions/runs/49909489523",
+  "origin": "https://github.com/soryuusi0219/compro/actions/runs/49916296480",
   "payload": {
     "conditions": {
       "jobs": 1,
@@ -411,5 +411,5 @@
     "target": "aoj/dictionary_trie"
   },
   "status": "failed",
-  "verified_at": "2026-12-16T21:30:46.483123+00:00"
+  "verified_at": "2026-12-16T22:04:58.996030+00:00"
 }

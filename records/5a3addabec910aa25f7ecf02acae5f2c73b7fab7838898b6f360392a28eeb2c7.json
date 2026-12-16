@@ -1,10 +1,10 @@
 {
-  "commit": "42be88504a0a8ac02683a2b314f9c7232f39c49e",
+  "commit": "4725569d544c87e5080d1ebb4f21e4cc2c813dba",
   "evidence": {
     "exit_code": 1
   },
   "key": "5a3addabec910aa25f7ecf02acae5f2c73b7fab7838898b6f360392a28eeb2c7",
-  "origin": "https://github.com/soryuusi0219/compro/actions/runs/49909489523",
+  "origin": "https://github.com/soryuusi0219/compro/actions/runs/49916296480",
   "payload": {
     "conditions": {
       "jobs": 1,
@@ -411,5 +411,5 @@
     "target": "aoj/bellman_ford"
   },
   "status": "failed",
-  "verified_at": "2026-12-16T21:36:33.510725+00:00"
+  "verified_at": "2026-12-16T22:04:59.028441+00:00"
 }
