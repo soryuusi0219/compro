@@ -10,6 +10,8 @@
 
 namespace {
 
+const soryuusi::RollingHash<1,42> global_hash(std::string("abcb"));
+
 template<class Sequence>
 int naive_lcp(const Sequence& a, int i, const Sequence& b, int j) {
   int length = 0;
@@ -62,6 +64,9 @@ void verify_sequence(const Sequence& a, const Sequence& b) {
 }  // namespace
 
 int main() {
+  const soryuusi::RollingHash<1,42> local_hash(std::string("abcb"));
+  assert(!global_hash.is_same(0,2,2,4));
+  assert(global_hash.is_same(0,2,0,2,local_hash));
   using Mint = soryuusi::RolHashMint;
   static_assert(Mint(Mint::MOD).val() == 0);
   static_assert(Mint(-1).val() == Mint::MOD - 1);

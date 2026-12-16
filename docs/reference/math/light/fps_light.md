@@ -6,6 +6,8 @@
 
 軽量なFPS実装。inv/diff/integral/log/exp/powを提供する。通常FormalPowerSeriesとAPI・機能範囲が異なる。
 
+`inv`、`exp`、`pow` の指定精度が0なら空列を返す。`pow(k,N)` は非負整数冪。先頭の0を含めた次数で打ち切り、0乗の定数項を1とする。
+
 ## インターフェース
 
 ```cpp

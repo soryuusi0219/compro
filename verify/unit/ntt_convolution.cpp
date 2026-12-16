@@ -3,6 +3,7 @@
 #include <cstddef>
 #include <deque>
 #include <limits>
+#include <ranges>
 #include <numeric>
 #include <random>
 #include <utility>
@@ -144,6 +145,12 @@ void check_convolutions(std::mt19937& gen, int n, int m) {
 
 int main() {
     using Mint = soryuusi::modint998244353;
+    std::vector<Mint> values{0,1,2,3,4,5,6,7};
+    const auto original = values;
+    auto range = std::ranges::subrange(std::counted_iterator{values.begin(),8},std::default_sentinel);
+    soryuusi::NTTEngine<Mint>::ntt(range);
+    soryuusi::NTTEngine<Mint>::intt(range);
+    assert(values == original);
     using WideMint = soryuusi::static_modint<2013265921>;
     std::mt19937 gen(5846);
     check_transforms<Mint>(gen, 12);

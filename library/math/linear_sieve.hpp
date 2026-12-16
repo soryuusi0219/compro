@@ -28,7 +28,7 @@ struct Linear_Sieve{
   //smallest prime factor
   inline int operator[](int n) const {return spf[n];}
   inline int smallest_prime_factor(int n) const {return spf[n];}
-  inline bool is_prime(int n) const {return spf[n] == n;}
+  inline bool is_prime(int n) const {return n >= 2 && spf[n] == n;}
   inline const std::vector<int>& spf_table() const {return spf;}
   inline const std::vector<int>& prime_table() const {return primes;}
 };

@@ -18,7 +18,7 @@ struct Segtree{
     vector<S> data;
     void _update(int i){data[i] = op(data[i << 1],data[i << 1 | 1]);}
   public:
-    Segtree(){}
+    Segtree() : Segtree(0) {}
     Segtree(int n_) : n(n_), b(soryuusi::bit_ceil(static_cast<unsigned>(n))), data(b*2,e()){}
     Segtree(vector<S> v) : n(v.size()), b(soryuusi::bit_ceil(static_cast<unsigned>(n))), data(b*2,e()){
       for(int i = 0; i < n; ++i) data[b+i] = v[i];

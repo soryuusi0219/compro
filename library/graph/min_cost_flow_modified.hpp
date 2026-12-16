@@ -62,9 +62,10 @@ template <class Cap, class Cost, class Costfct, auto FR, auto FL, auto MAXCOST, 
     }
     vector<edge> edges() {
         int m = int(pos.size());
-        vector<edge> result(m);
+        vector<edge> result;
+        result.reserve(m);
         for (int i = 0; i < m; i++) {
-            result[i] = get_edge(i);
+            result.push_back(get_edge(i));
         }
         return result;
     }

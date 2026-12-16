@@ -2,18 +2,24 @@
 #include <cassert>
 #include <cmath>
 #include <iostream>
+#include <limits>
 #include <numeric>
+#include <sstream>
 #include <vector>
 
 #include "library/math/binomial_coefficient_prefix_sum.hpp"
 #include "library/math/convolution_plus_max.hpp"
+#include "library/math/discrete_logarithm.hpp"
 #include "library/math/gf2.hpp"
+#include "library/math/math.hpp"
+#include "library/math/min_mod_linear.hpp"
 #include "library/math/matrix.hpp"
 #include "library/math/matrix_characteristic_polynomial.hpp"
 #include "library/math/matrix_det_arbitrary_mod.hpp"
 #include "library/math/modint.hpp"
 #include "library/math/nimber.hpp"
 #include "library/math/number_of_increasing_sequence.hpp"
+#include "library/math/prime_table.hpp"
 
 namespace {
 
@@ -50,6 +56,38 @@ void test_plus_max_convolution() {
   }
   assert(result == expected);
   assert(soryuusi::plus_max_convolution(std::vector<int>{},std::vector<int>{1}).empty());
+  const std::vector<long long> ones(28,1), negatives(28,-1);
+  assert(soryuusi::plus_max_convolution(ones,ones)[27] == 28);
+  assert(soryuusi::plus_max_convolution(negatives,negatives)[27] == -28);
+}
+
+void test_number_theory_boundaries() {
+  using M = soryuusi::modint;
+  constexpr auto pow = [](M x,long long k){return x.pow(k);};
+  constexpr auto apply = [](M x,M y){return x*y;};
+  constexpr auto hash = [](M x){return soryuusi::hash_int(x.val());};
+  constexpr auto inv = [](M x){return x.inv();};
+  const auto monoid = soryuusi::DiscreteLogarithm_Monoid<M,M,pow,apply,hash>;
+  const auto group = soryuusi::DiscreteLogarithm<M,M,pow,inv,apply,hash>;
+  M::set_mod(11);
+  assert(monoid(2,1,6,11) == 9 && monoid(2,1,6,8) == -1);
+  assert(group(2,1,6,9) == 9 && group(2,1,6,8) == -1);
+  M::set_mod(28);
+  assert(monoid(10,1,24,28) == 7 && monoid(10,1,24,6) == -1);
+  assert(soryuusi::inv_mod(3u,7u) == 5);
+  assert(soryuusi::inv_mod(-3,7u) == 2);
+  assert((soryuusi::crt(std::vector<unsigned>{4,2},std::vector<unsigned>{5,7}) == std::pair{9u,35u}));
+  assert((soryuusi::MinModLinear(1000000000,0,1000000007,3,4) == std::pair{3,999999986}));
+  assert(soryuusi::floor_sum(2'000'000'000LL,2'000'000'000LL,1'000'000'000LL,0LL) == 999'999'999'000'000'000LL);
+  const auto& primes = soryuusi::PrimeTable(200000);
+  assert(std::upper_bound(primes.begin(),primes.end(),200000)-primes.begin() == 17984);
+  using Wide = soryuusi::static_modint64<18446744073709551557ULL>;
+  const Wide big(1ULL<<63);
+  std::stringstream stream;
+  stream << big << " -9223372036854775808";
+  Wide copy, negative;
+  stream >> copy >> negative;
+  assert(stream && copy == big && negative == -big);
 }
 
 void test_gf2() {
@@ -57,7 +95,11 @@ void test_gf2() {
   for(int a = 0; a < 32; ++a) for(int b = 0; b < 32; ++b) {
     assert(F(a)+F(b) == F(a^b));
     assert(F(a)*F(b) == F(b)*F(a));
-    if(b) assert((F(a)/F(b))*F(b) == F(a));
+    if(b) {
+      F quotient(a);
+      quotient /= F(b);
+      assert(quotient*F(b) == F(a));
+    }
   }
   for(int a = 0; a < 32; ++a) assert(F(a).sqrt()*F(a).sqrt() == F(a));
 }
@@ -271,6 +313,7 @@ int main() {
   test_binomial_prefix_sum();
   test_plus_max_convolution();
   test_gf2();
+  test_number_theory_boundaries();
   test_matrix();
   test_nimber();
   test_number_of_increasing_sequences();

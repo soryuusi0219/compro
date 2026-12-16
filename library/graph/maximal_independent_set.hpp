@@ -12,7 +12,7 @@ namespace soryuusi {
 
 using namespace std;
 
-vector<long long> maximal_independent_set(vector<vector<long long>>& G){
+inline vector<long long> maximal_independent_set(vector<vector<long long>>& G){
   using ull = unsigned long long;
   using ulll = __uint128_t;
   static constexpr int MAX = 128;

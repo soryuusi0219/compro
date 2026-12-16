@@ -130,7 +130,7 @@ struct Dynamic_LazySegtree{
     S get(int i) const {assert(0 <= i && i < n); return _prod(root,0,n,i,i+1,id());}
     S get(int i, S) const {return get(i);}
     S prod(int l, int r) const {assert(0 <= l && l <= r && r <= n); return l == r ? e() : _prod(root,0,n,l,r,id());}
-    S all_prod(){return (root ? root->val : default_prod(0,n));}
+    S all_prod() const {return (root ? root->val : default_prod(0,n));}
     void apply(int l, int r, F f){assert(0 <= l && l <= r && r <= n); if(l < r) _apply(root,0,n,l,r,f);}
 };
 

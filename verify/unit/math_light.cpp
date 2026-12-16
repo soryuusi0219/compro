@@ -29,5 +29,9 @@ int main() {
   assert(logarithm == g);
   assert((FPS{2,2,0,0}.pow(3,4) == FPS{8,24,24,8}));
 
+  assert(f.inv(0).empty() && g.exp(0).empty());
+  assert((g.pow(2,4) == FPS{0,0,4,12}));
+  assert((FPS{}.pow(0,3) == FPS{1,0,0}));
+
   std::cout << "math_light: all tests passed\n";
 }

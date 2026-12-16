@@ -6,6 +6,8 @@
 
 辺追加削除時刻を登録し時間軸セグメント木とrollback DSUで連結性を処理する。build → run(callback)。
 
+同じ辺の追加・削除は時刻順に登録し、存在する辺だけを削除する。`build` は登録完了後に1回呼ぶ。
+
 ## インターフェース
 
 ```cpp
@@ -28,6 +30,8 @@ void run(const function<void(int)> &f);
 ## 計算量
 
 辺有効区間 K、時刻 Q に O(K log Q log V+Q) 時間、O(V+K log Q+Q) 空間。
+
+頂点の初期化 O(V) と、重複を含む辺の登録 A 回の map 処理 O(A log(A+1)) を加える。
 
 ## 依存関係
 

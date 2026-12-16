@@ -20,7 +20,7 @@ inline int matrix_det_arbitrary_mod(Matrix<int> matrix, int mod);
 
 ## 計算量
 
-O(N³ log mod) 時間、O(N²) 空間。
+O(N³ + N² log mod) 時間、O(N²) 空間。
 
 ## 詳細な使用方法
 
@@ -31,7 +31,7 @@ matrix_det_arbitrary_mod(matrix,mod)
 
 整数正方行列matrixの行列式を合成数を含む任意のmodで求める。
 
-非可逆元を割らず、Euclid互除法に対応する行基本変形を使う。計算量はO(N^3 log mod)。
+非可逆元を割らず、Euclid互除法に対応する行基本変形を使う。計算量はO(N³ + N² log mod)。
 
 modは2以上のintで指定する。入力成分は関数内でmodの非負剰余へ正規化される。
 

@@ -31,11 +31,13 @@ struct SetPowerSeries : vector<T>{
   int dim() const {return this->empty() ? -1 : soryuusi::countr_zero(this->size());}
 
   friend SPS& operator+=(SPS& x, const SPS& y){
-    for(int i = 0; i < (int)(x.size()); ++i) x[i] += y[i];
+    if(x.size() < y.size()) x.resize(y.size());
+    for(size_t i = 0; i < y.size(); ++i) x[i] += y[i];
     return x;
   }
   friend SPS& operator-=(SPS& x, const SPS& y){
-    for(int i = 0; i < (int)(x.size()); ++i) x[i] -= y[i];
+    if(x.size() < y.size()) x.resize(y.size());
+    for(size_t i = 0; i < y.size(); ++i) x[i] -= y[i];
     return x;
   }
   friend SPS& operator*=(SPS& x, const T y){
@@ -197,12 +199,10 @@ public:
   SPS sqrt() const {return pow_rational(T(1)/T(2));}
 };
 
-template<class T, class Factorials = modint_factorials<T>>
-vector<T> power_projection(const SetPowerSeries<T>& f, const SetPowerSeries<T>& g, int m){
-  assert(m >= 0 && soryuusi::has_single_bit(f.size()) && f.size() == g.size());
-  if(m == 0) return {};
-  if(m == 1) return {g.back()};
-  const int limit = std::min(f.dim(),m-1);
+namespace internal {
+
+template<class T>
+vector<T> set_partition_projection(const SetPowerSeries<T>& f, const SetPowerSeries<T>& g, int limit){
   vector<vector<T>> weights;
   weights.reserve(limit+1);
   weights.push_back(g);
@@ -228,18 +228,31 @@ vector<T> power_projection(const SetPowerSeries<T>& f, const SetPowerSeries<T>& 
     depth = next;
   }
 
+  vector<T> coefficient(limit+1);
+  for(int i = 0; i <= limit; ++i) coefficient[i] = weights[i][0];
+  return coefficient;
+}
+
+}  // namespace internal
+
+template<class T, class Factorials = modint_factorials<T>>
+vector<T> power_projection(const SetPowerSeries<T>& f, const SetPowerSeries<T>& g, int m){
+  assert(m >= 0 && soryuusi::has_single_bit(f.size()) && f.size() == g.size());
+  if(m == 0) return {};
+  if(m == 1) return {g.back()};
+  const int limit = std::min(f.dim(),m-1);
+  const auto coefficient = internal::set_partition_projection(f,g,limit);
   vector<T> result(m);
   const T c = f[0];
   if(c == T(0)){
     T fact = 1;
     for(int i = 0; i <= limit; ++i){
-      result[i] = weights[i][0]*fact;
+      result[i] = coefficient[i]*fact;
       fact *= T(i+1);
     }
   }else{
-    vector<T> powers(m,T(1)), coefficient(limit+1);
+    vector<T> powers(m,T(1));
     if(c != T(1)) for(int i = 1; i < m; ++i) powers[i] = powers[i-1]*c;
-    for(int i = 0; i <= limit; ++i) coefficient[i] = weights[i][0];
     for(int j = 0; j < m; ++j){
       T falling = 1;
       for(int i = 0, d = std::min(j,limit); i <= d; ++i){

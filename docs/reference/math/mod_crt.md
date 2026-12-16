@@ -4,7 +4,7 @@
 
 ## 機能・前提条件
 
-CRT APIへの互換include。実装はmath.hppに集約されている。
+`modcrt` は互いに素な正の法の合同式を Garner 法で復元し、最小非負解を正の `final_mod` で割った余りを返す。一般の法も扱う CRT は [math.hpp](math.md) を参照。
 
 ## インターフェース
 
@@ -15,12 +15,12 @@ CRT APIへの互換include。実装はmath.hppに集約されている。
 主要な宣言（補助型・補助関数を含む抜粋）:
 
 ```cpp
-// 互換include。依存先のAPIを参照。
+inline long long modcrt(const std::vector<long long>& residues, const std::vector<long long>& moduli, long long final_mod);
 ```
 
 ## 計算量
 
-math.hppのCRTと同じ。入力法の数Kに対しgcd処理をK回。
+法の数 K、最大法 M に対して O(K²+K log M) 時間、O(K) 空間。
 
 ## 依存関係
 

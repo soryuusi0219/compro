@@ -7,13 +7,16 @@
 #include <cstring>
 #include <iostream>
 
+#include "internal/internal_bit.hpp"
+
 #if defined(__x86_64__) || defined(_M_X64)
 #include <emmintrin.h>
 #include <smmintrin.h>
 #include <wmmintrin.h>
-
-#include "internal/internal_bit.hpp"
+#if defined(__GNUC__) && !defined(__clang__)
+#pragma GCC push_options
 #pragma GCC target("pclmul")
+#endif
 #endif
 
 namespace soryuusi {
@@ -94,3 +97,7 @@ struct Nimber{
 };
 
 }  // namespace soryuusi
+
+#if (defined(__x86_64__) || defined(_M_X64)) && defined(__GNUC__) && !defined(__clang__)
+#pragma GCC pop_options
+#endif

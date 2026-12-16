@@ -42,7 +42,7 @@ struct StaticRectangleSum{
         int l = lower_bound(ys.begin(),ys.end(),yl)-ys.begin();
         int r = lower_bound(ys.begin(),ys.end(),yr)-ys.begin();
         ranges.push_back({l,r});
-        if(l != r && xl < xr) {
+        if(l < r && xl < xr) {
           events.push_back({xl,i*2});
           events.push_back({xr,i*2+1});
         }

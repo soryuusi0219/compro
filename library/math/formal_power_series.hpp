@@ -60,7 +60,7 @@ struct FormalPowerSeries : vector<T>{
     x[0] -= y;
     return x;
   }
-  friend FPS& operator*=(FPS& x, const T& y){
+  friend FPS& operator*=(FPS& x, T y){
     for(auto& a : x) a *= y;
     return x;
   }
@@ -459,7 +459,10 @@ struct FormalPowerSeries : vector<T>{
     g[n] = 1;
     T rn = r.pow(n), ri = r.inv(), ai = a.inv(), e = 1;
     if(rn == 1) g[0] = -a.pow(n);
-    else for(int i = n-1; i >= 0; --i) g[i] = g[i+1] * a * (e - rn) / (e*r-1), e *= r;
+    else {
+      for(int i = n-1; i > 0; --i) g[i] = g[i+1] * a * (e - rn) / (e*r-1), e *= r;
+      g[0] = (-a).pow(n)*r.pow(1LL*n*(n-1)/2);
+    }
     vector<T> s = g.diff().geo_eval(a,r,n);
     g.pop_back();
     FPS c(n);
@@ -978,34 +981,54 @@ public:
     }
   };
 
-  static void Naive_GCD(Mat& M, pair<FPS, FPS>& p, T& res, int pre){
+  private:
+  template<bool Track>
+  static void gcd_step(Mat& M, pair<FPS,FPS>& p, T& res, int pre, size_t* previous_size = nullptr){
     auto [q, r] = p.first.div(p.second);
     FPS C = M.a - M.c * q;
     FPS D = M.b - M.d * q;
-    res *= p.second.back().pow(p.first.size() - r.size());
-    res *= ((~(p.first.size() ^ pre) & 1) && (~(p.second.size() ^ pre) & 1) ? T(-1) : T(1));
+    if constexpr(Track){
+      const size_t a = p.first.size()+pre, b = p.second.size()+pre;
+      // Use the two dividend lengths, including their discarded low terms.
+      // The truncated remainder need not have its true degree in this step.
+      if(previous_size){
+        if(*previous_size) res *= p.first.back().pow(*previous_size-b);
+        *previous_size = a;
+      }else{
+        res *= p.second.back().pow(a)/p.first.back().pow(b);
+      }
+      if(!(a&1) && !(b&1)) res = -res;
+    }
     C.shrink(); D.shrink();
     swap(C, M.c); swap(D, M.d); swap(C, M.a); swap(D, M.b);
     p.first = std::move(p.second);
     p.second = std::move(r);
   }
 
-  static Mat Half_GCD(pair<FPS, FPS> p, T& res, int pre = 0){
+  template<bool Track>
+  static Mat half_gcd(pair<FPS,FPS> p, T& res, int pre = 0, size_t* previous_size = nullptr){
     int n = p.first.size();
     int m = p.second.size();
     int k = (n + 1) / 2;
     if(m <= k) return Mat::I();
-    auto R1 = Half_GCD({p.first >> k, p.second >> k}, res, pre + k);
+    auto R1 = half_gcd<Track>({p.first >> k, p.second >> k},res,pre+k,previous_size);
     p = R1.app(p);
-    if((int)p.second.size() < k) res *= p.first.back().pow(k - p.second.size());
     if((int)p.second.size() <= k) return R1;
-    Naive_GCD(R1, p, res, pre);
+    gcd_step<Track>(R1,p,res,pre,previous_size);
     if((int)p.second.size() <= k) return R1;
     int l = p.first.size() - 1;
     int j = 2 * k - l;
     p.first >>= j;
     p.second >>= j;
-    return Half_GCD(p, res, pre + j) * R1;
+    return half_gcd<Track>(p,res,pre+j,previous_size)*R1;
+  }
+
+  public:
+  static void Naive_GCD(Mat& m, pair<FPS,FPS>& p, T& res, int pre){
+    gcd_step<true>(m,p,res,pre);
+  }
+  static Mat Half_GCD(pair<FPS,FPS> p, T& res, int pre = 0){
+    return half_gcd<true>(std::move(p),res,pre);
   }
 
   // Return c[0], ..., c[d-1] with a[i] = sum_j c[j]*a[i-1-j] for i >= d.
@@ -1017,9 +1040,9 @@ public:
     T unused_resultant = 1;
     Mat basis = Mat::I();
     if((int)p.second.size() > middle){
-      basis = Half_GCD(p,unused_resultant);
+      basis = half_gcd<false>(p,unused_resultant);
       p = basis.app(p);
-      while((int)p.second.size() > middle) Naive_GCD(basis,p,unused_resultant,0);
+      while((int)p.second.size() > middle) gcd_step<false>(basis,p,unused_resultant,0);
     }
 
     // A row (R,Q) of this Euclidean basis obeys Q*A = R mod x^n.
@@ -1028,7 +1051,7 @@ public:
       if(p.second.empty() || p.first.size() <= n+1-p.second.size()){
         p.second = std::move(p.first);
         basis.d = std::move(basis.b);
-      }else Naive_GCD(basis,p,unused_resultant,0);
+      }else gcd_step<false>(basis,p,unused_resultant,0);
     }
     FPS q = std::move(basis.d);
     const auto order = max(q.size()-1,p.second.size());
@@ -1138,14 +1161,15 @@ public:
       return {std::move(resM), res0 * res};
     }
     Mat resM = Mat::I();
-    while(true){
-      auto m1 = Half_GCD(p, res);
+    size_t previous_size = 0;
+    while(!p.second.empty()){
+      auto m1 = half_gcd<true>(p,res,0,&previous_size);
       p = m1.app(p);
-      if(p.second.empty()) return {m1 * resM, res};
-      Naive_GCD(m1, p, res, 0);
-      if(p.second.empty()) return {m1 * resM, res};
-      resM = m1 * resM;
+      if(!p.second.empty()) gcd_step<true>(m1,p,res,0,&previous_size);
+      resM = m1*resM;
     }
+    if(previous_size) res *= p.first.back().pow(previous_size);
+    return {std::move(resM),res};
   }
 
   static FPS PolyGCD(const FPS& f, const FPS& g){
@@ -1167,7 +1191,10 @@ public:
   pair<bool, FPS> inv_mod(const FPS& g) const { return PolyInv(*this, g); }
 
   static T Resultant(const FPS& f, const FPS& g){
-    pair<FPS, FPS> p{f, g};
+    pair<FPS, FPS> p{f,g};
+    p.first.shrink();
+    p.second.shrink();
+    if(p.first.empty() || p.second.empty()) return 0;
     auto [m, res] = GCD_Mat(f, g);
     FPS gcd_ = m.app(p).first;
     if((int)gcd_.size() != 1) return 0;
@@ -1177,8 +1204,8 @@ public:
 
   vector<T> FindRoot() const {
     static mt19937 mt(random_device{}());
-    static uniform_int_distribution<long long> randp(0, (long long)T::mod() - 1);
-    static constexpr long long q = (T::mod() - 1) >> 1;
+    uniform_int_distribution<std::uint64_t> randp(0,T::mod()-1);
+    const std::uint64_t q = (T::mod()-1)>>1;
     
     FPS F(*this);
     F.shrink();
@@ -1198,7 +1225,7 @@ public:
     
     FPS G = {T(1)};
     FPS G2 = {T(0), T(1)};
-    long long k = T::mod();
+    std::uint64_t k = T::mod();
     while(k){
       if(k & 1) modf(G *= G2, F, Frevinv);
       modf(G2 *= G2, F, Frevinv);
@@ -1221,7 +1248,7 @@ public:
         FPS frevinv = f.rev().inv();
         FPS g = {T(1)};
         FPS g2 = {-s, T(1)};
-        long long k_pow = q;
+        std::uint64_t k_pow = q;
         while(k_pow){
           if(k_pow & 1) modf(g *= g2, f, frevinv);
           modf(g2 *= g2, f, frevinv);

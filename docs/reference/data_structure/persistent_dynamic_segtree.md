@@ -30,6 +30,8 @@ std::size_t allocated_nodes() const;
 
 領域幅U。set/get/prod/境界探索は最悪 O(log U)、setは O(log U)ノード追加。全体集約・版コピーは O(1)。Q更新の空間は O(Q log U)。
 
+ノードの訪問数・確保数の上界と、プールのブロック管理を含む実行時間は区別する。ノード確保を伴う実行時間には、1ノードあたり償却 O(1) の確保を含む。
+
 ## 依存関係
 
 - [internal/node_pool.hpp](internal/node_pool.md)

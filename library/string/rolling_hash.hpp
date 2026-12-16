@@ -139,7 +139,10 @@ struct RollingHash{
       }
       return result;
     }
-    inline static const Hash base = make_base();
+    static const Hash& shared_base(){
+      static const Hash value = make_base();
+      return value;
+    }
     int n;
     vector<Hash> base_pow;
     vector<Hash> data;
@@ -169,6 +172,7 @@ struct RollingHash{
     RollingHash() : n(0), base_pow(1, Hash::raw(1)), data(1, Hash::raw(0)) {}
     template<class T>
     explicit RollingHash(const T& v) : n(static_cast<int>(v.size())), base_pow(n+1), data(n+1){
+      const Hash& base = shared_base();
       base_pow[0] = Hash::raw(1);
       data[0] = Hash::raw(0);
       for(int i = 0; i < n; ++i){
@@ -178,6 +182,7 @@ struct RollingHash{
     }
     inline int size() const {return n;}
     template<class T> void push_back(T x){
+      const Hash& base = shared_base();
       base_pow.push_back(base_pow[n] * base);
       data.push_back(Hash::muladd(data[n],base,Hash(x)));
       n++;

@@ -1,6 +1,7 @@
 // https://github.com/soryuusi0219/compro/blob/main/library/data_structure/wavelet_bit.hpp
 #pragma once
 #include <algorithm>
+#include <cassert>
 #include <limits>
 #include <type_traits>
 #include <utility>
@@ -16,6 +17,7 @@ using namespace std;
 
 template<class T, class S, int B = 31>
 struct Wavelet_BIT{
+  static_assert(B > 0 && (!std::numeric_limits<T>::is_integer || B <= std::numeric_limits<T>::digits));
   private:
     int n;
     int z[B];
@@ -24,6 +26,7 @@ struct Wavelet_BIT{
     BIT<S> fw[B];
   public:
     Wavelet_BIT(vector<T> v, vector<S> w) : n(v.size()) {
+      assert(v.size() == w.size());
       internal::WaveletPartition<T> partition(v);
       vector<S> next_weights;
       next_weights.reserve(n);

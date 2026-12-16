@@ -139,6 +139,11 @@ void verify_tree(const std::string& s, std::mt19937& rng) {
 }  // namespace
 
 int main() {
+  soryuusi::SuffixTree<> literal("banana");
+  assert(literal.count_occurrences("ana") == 2);
+  assert(literal.count_occurrences("!") == 0);
+  assert(literal.matching_states("ban").size() == 3);
+  assert(std::get<2>(literal.longest_common_substring("nana")) == 4);
   soryuusi::SuffixTree<> empty;
   const soryuusi::SuffixTree<> empty_input(std::string{});
   assert(empty_input.lcp_array().empty() && empty_input.distinct_substrings() == 0);

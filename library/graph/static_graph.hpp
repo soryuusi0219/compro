@@ -66,8 +66,9 @@ struct static_graph{
   template<class U = T> requires (!is_void_v<T> && is_convertible_v<U,T>)
   void add_edge(int u, int v, U w, bool undirected = false){
     assert(!initialized);
-    from.push_back(u), es.push_back({v,w});
-    if(undirected) from.push_back(v), es.push_back({u,w});
+    const T cost = static_cast<T>(w);
+    from.push_back(u), es.push_back({v,cost});
+    if(undirected) from.push_back(v), es.push_back({u,cost});
   }
   void build(){
     if(initialized) return;

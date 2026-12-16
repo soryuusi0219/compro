@@ -89,7 +89,7 @@ class Instream {
 
     void skipSpace(){
       do {
-        while(pos < end && buf[pos] != '\0' && buf[pos] <= ' ') ++pos;
+        while(pos < end && buf[pos] != '\0' && static_cast<unsigned char>(buf[pos]) <= ' ') ++pos;
         if(pos != end || eof) return;
         refill();
       }while(true);
@@ -122,7 +122,7 @@ class Instream {
       std::string result;
       do {
         std::size_t start = pos;
-        while(pos < end && buf[pos] > ' ') ++pos;
+        while(pos < end && static_cast<unsigned char>(buf[pos]) > ' ') ++pos;
         result.append(buf+start,pos-start);
         if(pos != end || eof) return result;
         refill();

@@ -29,6 +29,8 @@ std::size_t allocated_nodes() const;
 
 操作する版の要素数をK、総push数をQ、各push直前の要素数の最大値をMとします。push/frontは最悪 O(1 + log(K+1))。pushは1ノードと、その時点でキュー内にある祖先だけを参照する表を追加します。pop/size/empty/版コピーは O(1)。全体空間は O(Q(1 + log(M+1)))。版オブジェクト自体のヒープ確保はありません。
 
+ノードの訪問数・確保数の上界と、プールのブロック管理を含む実行時間は区別する。ノード確保を伴う実行時間には、1ノードあたり償却 O(1) の確保を含む。
+
 ## 依存関係
 
 - [internal/node_pool.hpp](internal/node_pool.md)

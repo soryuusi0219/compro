@@ -6,7 +6,6 @@ namespace soryuusi {
 
 using namespace std;
 using ll = long long;
-#define rep(i, n) for(ll i=0;i<(ll)(n);i++)
 
 template <class Mint>
 inline vector<Mint> invs;
@@ -21,10 +20,10 @@ void mf_init(ll n){
   fact<Mint>.resize(n+1);
   ifact<Mint>.resize(n+1);
   fact<Mint>[0] = 1;
-  rep(i,n) fact<Mint>[i+1] = fact<Mint>[i]*(i+1);
+  for(ll i = 0; i < n; ++i) fact<Mint>[i+1] = fact<Mint>[i]*(i+1);
   ifact<Mint>[n] = fact<Mint>[n].inv();
-  rep(i,n) ifact<Mint>[n-i-1] = ifact<Mint>[n-i]*(n-i);
-  rep(i,n) invs<Mint>[i+1] = fact<Mint>[i] * ifact<Mint>[i+1];
+  for(ll i = 0; i < n; ++i) ifact<Mint>[n-i-1] = ifact<Mint>[n-i]*(n-i);
+  for(ll i = 0; i < n; ++i) invs<Mint>[i+1] = fact<Mint>[i] * ifact<Mint>[i+1];
 }
 
 template <class Mint>

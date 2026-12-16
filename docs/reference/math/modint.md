@@ -6,6 +6,8 @@
 
 32/64bitの静的・動的modint。val/raw/mod/set_mod、四則演算・pow・inv。動的mod変更後に以前の値を混用しない。
 
+標準ストリームで64 bit modint を読む場合は、符号と64 bit の絶対値を受け付ける。
+
 ## インターフェース
 
 ```cpp

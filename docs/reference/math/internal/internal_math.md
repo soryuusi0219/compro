@@ -6,6 +6,8 @@
 
 符号付き除算の丸め、剰余、Barrett/Montgomery、mod冪、素数判定などの内部数論。
 
+32 bit Barrett の法は正の `int` の範囲に収まること。
+
 ## インターフェース
 
 ```cpp

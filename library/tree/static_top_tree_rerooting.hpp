@@ -121,6 +121,7 @@ struct StaticTopTreeRerooting{
         }
       }
       pp.back() = -1;
+      par[root] = -1;
     }
     inline int parent(int v) const {return par[v];}
     void set_data(const vector<S>& v, const vector<Srev>& vrev){

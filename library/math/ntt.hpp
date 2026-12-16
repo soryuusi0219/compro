@@ -570,7 +570,9 @@ struct NTTEngine {
 
     template <std::ranges::random_access_range Range>
     static void ntt(Range& range) {
-        ntt(std::ranges::begin(range), std::ranges::end(range));
+        auto first = std::ranges::begin(range);
+        if constexpr (std::ranges::common_range<Range>) ntt(first, std::ranges::end(range));
+        else ntt(first, first+std::ranges::distance(range));
     }
 
     // Inverse transform without the final 1/n multiplication.  This is useful
@@ -583,7 +585,9 @@ struct NTTEngine {
 
     template <std::ranges::random_access_range Range>
     static void intt_unnormalized(Range& range) {
-        intt_unnormalized(std::ranges::begin(range), std::ranges::end(range));
+        auto first = std::ranges::begin(range);
+        if constexpr (std::ranges::common_range<Range>) intt_unnormalized(first, std::ranges::end(range));
+        else intt_unnormalized(first, first+std::ranges::distance(range));
     }
 
     template <std::random_access_iterator It>
@@ -595,7 +599,9 @@ struct NTTEngine {
 
     template <std::ranges::random_access_range Range>
     static void intt(Range& range) {
-        intt(std::ranges::begin(range), std::ranges::end(range));
+        auto first = std::ranges::begin(range);
+        if constexpr (std::ranges::common_range<Range>) intt(first, std::ranges::end(range));
+        else intt(first, first+std::ranges::distance(range));
     }
 
     // Replace a length-n spectrum by the odd frequencies of its zero-padded

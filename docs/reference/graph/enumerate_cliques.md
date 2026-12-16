@@ -6,6 +6,8 @@
 
 無向単純グラフのクリークをcallbackへ列挙する。MAXNを静的bitset幅に指定する。weighted_sumで重み積の総和を求める。
 
+`solve` は非空クリークの頂点マスクをそれぞれ1回渡す。実装は libstdc++ の `std::bitset::_Find_first()` を使う。固定 128 bit 版も利用できる。 [enumerate_cliques_small_n](enumerate_cliques_small_n.md)
+
 ## インターフェース
 
 ```cpp
@@ -37,3 +39,5 @@ T weighted_sum(const vector<T>& weight);
 ## Verify・利用例
 
 - [`library_checker/enumerate_cliques`](../../../verify/library_checker/graph/enumerate_cliques.cpp)
+
+- [`unit/graph_misc`](../../../verify/unit/graph_misc.cpp)

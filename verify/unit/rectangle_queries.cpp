@@ -215,6 +215,13 @@ void test_sweeps() {
 }  // namespace
 
 int main() {
+  constexpr int high = std::numeric_limits<int>::max(), low = std::numeric_limits<int>::lowest();
+  soryuusi::BIT2D<int> tall(std::vector<std::vector<int>>{{high},{0},{-1},{1}});
+  assert(tall.sum(4,1) == high);
+  soryuusi::BIT2D<int> wide(std::vector<std::vector<int>>{{-1,0,high},{0,0,0},{1,0,0}});
+  assert(wide.sum(3,3) == high);
+  soryuusi::BIT2D<int> corner(std::vector<std::vector<int>>{{low,0},{0,0}});
+  assert(corner.sum(1,2,1,2) == 0);
   test_dense();
   test_sparse();
   for(int n : {0,1,2,3,7,8,31,63,64,65,101}) for(int pattern = 0; pattern < 4; ++pattern) test_kd(n,pattern);

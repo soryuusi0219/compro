@@ -252,6 +252,10 @@ void persistent_boundaries(){
 }
 
 void sequences(){
+  soryuusi::DynamicWavelet<int,2> narrow(std::vector<int>{0,3});
+  assert(narrow.count_interval(0,2,1,4) == 1);
+  assert(narrow.count_lt(0,2,-1) == 0);
+  assert(narrow.rank(0,2,4) == 0 && narrow.prev(0,2,4) == 3);
   std::mt19937 rng(42);
   LazySeq arena; auto seq = arena.new_sequence(); std::vector<long long> values;
   for(int q = 0; q < 2000; ++q){

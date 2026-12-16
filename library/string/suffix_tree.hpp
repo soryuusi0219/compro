@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <array>
 #include <map>
+#include <span>
 #include <string>
 #include <tuple>
 #include <type_traits>
@@ -43,11 +44,19 @@ struct SuffixTree{
 
     int active_node, active_e, active_len, remainder;
 
+    template<class U> static decltype(auto) query_sequence(const U& value) {
+      if constexpr (is_array_v<U>) {
+        size_t len = extent_v<U>;
+        if constexpr (is_same_v<remove_cv_t<remove_extent_t<U>>,char>) if(value[len-1] == '\0') --len;
+        return span(value,len);
+      } else return (value);
+    }
+
     inline int get_next(int node, C c) const {
       if constexpr (USE_MAP) {
         auto it = nodes[node].next.find(c);
         return it != nodes[node].next.end() ? it->second : -1;
-      }else return nodes[node].next[c - MIN_CHARCTER];
+      }else return MIN_CHARCTER <= c && c <= MAX_CHARCTER ? nodes[node].next[c - MIN_CHARCTER] : -1;
     }
     inline void set_next(int node, C c, int next_node) {
       if constexpr (USE_MAP) nodes[node].next[c] = next_node;
@@ -247,7 +256,8 @@ struct SuffixTree{
         }
       }
     }
-    template<class U> vector<State> matching_states(const U& T) const {
+    template<class U> vector<State> matching_states(const U& query) const {
+      const auto& T = query_sequence(query);
       vector<State> res(T.size(), 0);
       State st;
       for(int i = 0; i < (int)T.size(); ++i){
@@ -257,7 +267,8 @@ struct SuffixTree{
       return res;
     }
     // S[a,a+len) = T[b,b+len)
-    template<class U> tuple<int,int,int> longest_common_substring(const U& T){
+    template<class U> tuple<int,int,int> longest_common_substring(const U& query){
+      const auto& T = query_sequence(query);
       int a = 0, b = 0, len = 0;
       State st;
       for(int i = 0; i < (int)T.size(); ++i){
@@ -270,7 +281,8 @@ struct SuffixTree{
       }
       return {a,b,len};
     }
-    template<class U> int count_occurrences(const U& T){
+    template<class U> int count_occurrences(const U& query){
+      const auto& T = query_sequence(query);
       if(n == 0) return 0;
       int node = 0, left = 0, right = 0;
       for(C c : T){

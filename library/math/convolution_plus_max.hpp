@@ -6,6 +6,8 @@
 #include <vector>
 
 #include "convolution.hpp"
+#include "internal/internal_bit.hpp"
+#include "internal/internal_math.hpp"
 
 namespace soryuusi {
 
@@ -16,13 +18,13 @@ vector<T> plus_max_convolution(vector<T> a, vector<T> b){
   static constexpr unsigned long long MOD1 = 998244353;
   static constexpr unsigned long long MOD2 = 754974721;
   static constexpr long long M1M2 = MOD1 * MOD2;
-  static constexpr unsigned long long inv1 = internal::inv_gcd(MOD2, MOD1).second;
-  static constexpr unsigned long long inv2 = internal::inv_gcd(MOD1, MOD2).second;
+  static constexpr unsigned long long inv1 = internal::inv_gcd64(MOD2, MOD1).second;
+  static constexpr unsigned long long inv2 = internal::inv_gcd64(MOD1, MOD2).second;
   int n = a.size(), m = b.size();
   if(!n || !m) return {};
   int k = n + m;
-  int B = 0; for(int i = 1; i < k; i <<= 1) B++;
-  B = min(max((int)sqrt(B*k)*3,1),k);
+  int log = soryuusi::bit_width(static_cast<unsigned>(k-1));
+  int B = min(max(static_cast<int>(sqrt(double(log)*k))*3,1),k);
   vector<pair<T, int>> x(k);
   for(int i = 0; i < n; i++) x[i] = {a[i],i};
   for(int i = 0; i < m; i++) x[n+i] = {b[i],n+i};
@@ -41,8 +43,9 @@ vector<T> plus_max_convolution(vector<T> a, vector<T> b){
       auto c2 = convolution<MOD2>(a,b2);
       auto d2 = convolution<MOD2>(b,a2);
       for(int j = 0; j < n + m - 1; j++){
-        T t = ((c1[j]+d1[j]) * inv1) % MOD1 * MOD2 + ((c2[j]+d2[j]) * inv2) % MOD2 * MOD1;
-        while(t+t > M1M2) t -= M1M2;
+        long long t = ((c1[j]+d1[j]) * inv1) % MOD1 * MOD2 + ((c2[j]+d2[j]) * inv2) % MOD2 * MOD1;
+        t %= M1M2;
+        if(t > M1M2/2) t -= M1M2;
         res[j] += t;
       }
       for(;previ <= i; previ++){

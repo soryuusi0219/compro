@@ -47,6 +47,7 @@ struct Dijkstra01{
     return d;
   }
   vector<int> path(int v){
+    if(d[v] == numeric_limits<int>::max()) return {};
     vector<int> res = {v};
     while(from[v] != -1){
       v = from[v];

@@ -15,6 +15,9 @@ struct PrefixSubstringLCS {
   std::vector<Wavelet<int,B>> wav;
   int n, m;
   PrefixSubstringLCS(const S& s, const S& t) : n(s.size()), m(t.size()) {
+    assert(t.size() < (1u<<B));
+    if(!m || !n) return;
+    wav.reserve(n);
     std::vector<int> h(m);
     std::iota(h.begin(),h.end(),1);
     for(int i = 0; i < n; ++i){

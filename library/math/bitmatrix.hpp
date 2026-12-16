@@ -9,6 +9,7 @@
 #include <string>
 #include <string_view>
 #include <utility>
+#include <type_traits>
 #include <vector>
 
 #include "internal/internal_bit.hpp"
@@ -74,7 +75,7 @@ struct BitMatrix {
   int height_ = 0, width_ = 0;
   vector<block_type> data_;
 
-  static int blocks_for(int width) {return (width+block_bits-1)/block_bits;}
+  static int blocks_for(int width) {return width/block_bits+(width%block_bits != 0);}
 
   static size_t storage_size(int height, int width) {
     assert(0 <= height && 0 <= width);
@@ -85,6 +86,7 @@ struct BitMatrix {
   static bool to_bit(const T& value) {
     if constexpr(requires {value.val();}) return value.val()&1;
     else if constexpr(requires {value.x;}) return value.x&1;
+    else if constexpr (std::is_integral_v<T>) return (value&1) != 0;
     else return bool(value);
   }
 
@@ -159,7 +161,7 @@ struct BitMatrix {
       int pivot = result.rank;
       while(pivot < height_ && !get(pivot,column)) ++pivot;
       if(pivot == height_) continue;
-      swap_ranges(row_data(pivot),row_data(pivot)+blocks(),row_data(result.rank));
+      swap_rows(pivot,result.rank);
       int first_block = column/block_bits;
       int first_row = reduced ? 0 : result.rank+1;
       for(int row = first_row; row < height_; ++row) {

@@ -43,12 +43,17 @@ constexpr int bsf(unsigned int n) {
 // @return x mod m in [0, m)
 template<typename INT1, typename INT2>
 constexpr INT2 safe_mod(INT1 x, INT2 m) {
-    x %= m;
-    if (x < 0) x += m;
-    return x;
+    if constexpr (std::numeric_limits<INT1>::is_signed && !std::numeric_limits<INT2>::is_signed && sizeof(INT2) <= sizeof(std::uint64_t)) {
+        const auto r = static_cast<__int128_t>(x) % static_cast<__int128_t>(m);
+        return static_cast<INT2>(r < 0 ? r + m : r);
+    } else {
+        const auto r = x % m;
+        if constexpr (std::numeric_limits<decltype(r)>::is_signed) if (r < 0) return static_cast<INT2>(r + m);
+        return static_cast<INT2>(r);
+    }
 }
 
-// Barrett reduction for a modulus that fits in 32 bits. This is the same
+// Barrett reduction for a positive modulus that fits in a signed int. This is the same
 // representation and interface used by ACL's dynamic_modint.
 struct barrett {
     unsigned int _m;
@@ -281,13 +286,19 @@ inline constexpr bool is_prime64 = is_prime64_constexpr(n);
 
 // @return (g, x), where g=gcd(a,b), xa=g (mod b), 0<=x<b/g.
 // @param b 1 <= b
-template<typename INT1, typename INT2>
-constexpr std::pair<INT1, INT1> inv_gcd(INT1 a, INT2 b) {
-    assert(1 <= b);
-    a = safe_mod(a, b);
-    if (a == 0) return {b, 0};
+constexpr std::pair<std::uint64_t, std::uint64_t> inv_gcd64(std::uint64_t a, std::uint64_t b);
 
-    INT2 s = b, t = a;
+template<typename INT1, typename INT2>
+constexpr std::pair<INT2, INT2> inv_gcd(INT1 a, INT2 b) {
+    assert(1 <= b);
+    const INT2 reduced = safe_mod(a,b);
+    if constexpr (std::is_unsigned_v<INT2> && sizeof(INT2) <= sizeof(std::uint64_t)) {
+        const auto [g,x] = inv_gcd64(reduced,b);
+        return {static_cast<INT2>(g),static_cast<INT2>(x)};
+    }
+    if (reduced == 0) return {b, 0};
+
+    INT2 s = b, t = reduced;
     INT2 m0 = 0, m1 = 1;
     while (t) {
         const INT2 u = s / t;

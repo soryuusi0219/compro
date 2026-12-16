@@ -1,5 +1,6 @@
 // https://github.com/soryuusi0219/compro/blob/main/library/data_structure/wavelet_sum.hpp
 #pragma once
+#include <cassert>
 #include <limits>
 #include <type_traits>
 #include <utility>
@@ -14,6 +15,7 @@ using namespace std;
 
 template<class T, class U, int B = 31>
 struct Wavelet_Sum{
+  static_assert(B > 0 && (!std::numeric_limits<T>::is_integer || B <= std::numeric_limits<T>::digits));
   private:
     int n;
     int z[B];
@@ -22,6 +24,7 @@ struct Wavelet_Sum{
     vector<U> val[B];
   public:
     Wavelet_Sum(vector<T> v, const vector<U>& w) : n(v.size()) {
+      assert(v.size() == w.size());
       internal::WaveletPartition<T> partition(v);
       const vector<U>* weights = &w;
       int slot = -1;

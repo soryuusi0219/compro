@@ -109,7 +109,7 @@ class DynamicBitVector {
     return p->pp;
   }
   template<class Pack> void build_blocks(int n, Pack pack){
-    root = nullptr; free_nodes.clear(); pool = internal::NodePool<Node>();
+    root = nullptr; std::vector<Node*>{}.swap(free_nodes); pool = internal::NodePool<Node>();
     int blocks = n/build_bits+(n%build_bits != 0);
     root = engine.build(blocks,[&](int block){
       int start = block*build_bits, length = std::min(build_bits,n-start);
