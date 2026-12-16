@@ -181,6 +181,7 @@ OS・Python・オンラインツールの版、オプション、ケースの版
 共有時は一時リポジトリを使い、競合時は再取得・集合の統合を行います。既存結果をforce-pushで置換しません。
 CIのmatrix jobはartifactへ成功結果を保存し、集約jobが途中失敗分を含めて完了した成功結果だけを公開します。
 fork由来のPRからは公開しません。ローカルの共有も明示的な操作とし、同じ環境の成功記録だけを再利用します。
-環境を揃えるためCIのUbuntuコンテナと`tools/verify.Dockerfile`は同じセットアップスクリプトを使います。
+CIは GitHub Actions の Ubuntu 24.04 ランナーにある Git・Make・g++ を使い、Python 3.12 を `setup-python` で用意します。
+`tools/verify.Dockerfile` はローカル検証用の Ubuntu 24.04 環境を構築します。
 
 運用コマンド、期限切れと強制実行、ケース更新方法は[tools/README.md](tools/README.md#成功記録と再実行)を参照してください。

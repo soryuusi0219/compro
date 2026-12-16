@@ -21,20 +21,17 @@ concurrency:
 jobs:
   prepare:
     runs-on: ubuntu-24.04
-    container: ubuntu:24.04
     timeout-minutes: 20
     outputs:
       count: ${{ steps.plan.outputs.count }}
       matrix: ${{ steps.plan.outputs.matrix }}
     steps:
-      - name: Install Git for checkout
-        run: apt-get update -qq && apt-get install -y --no-install-recommends git ca-certificates
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - name: Install verification environment
-        run: |
-          git config --global --add safe.directory "$GITHUB_WORKSPACE"
-          sh tools/setup_verify_env.sh
-          echo '/opt/verify/bin' >> "$GITHUB_PATH"
+        run: python -m pip install -r requirements-verify.txt
       - name: Check dependencies, references, tools, and expansion
         run: |
           make check
@@ -65,21 +62,18 @@ jobs:
     needs: prepare
     if: needs.prepare.outputs.count != '0'
     runs-on: ubuntu-24.04
-    container: ubuntu:24.04
     timeout-minutes: 60
     strategy:
       fail-fast: false
       max-parallel: 8
       matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
     steps:
-      - name: Install Git for checkout
-        run: apt-get update -qq && apt-get install -y --no-install-recommends git ca-certificates
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - name: Install verification environment
-        run: |
-          git config --global --add safe.directory "$GITHUB_WORKSPACE"
-          sh tools/setup_verify_env.sh
-          echo '/opt/verify/bin' >> "$GITHUB_PATH"
+        run: python -m pip install -r requirements-verify.txt
       - uses: actions/cache@v4
         with:
           path: build/verify/library-checker
