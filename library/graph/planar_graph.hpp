@@ -9,7 +9,7 @@ namespace soryuusi {
 using namespace std;
 
 template<class T>
-struct planer_graph{
+struct planar_graph{
   int N = 0, M = 0, K = 0, C = 0;
   vector<pair<T,T>> points;
   vector<vector<pair<pair<T,T>, pair<int,int>>>> edges;
@@ -18,11 +18,11 @@ struct planer_graph{
   vector<int> nextedge;
   vector<int> leaders;
   vector<T> area;
-  planer_graph(int n) : N(n) {
+  planar_graph(int n) : N(n) {
     points.resize(N);
     edges.resize(N);
   }
-  planer_graph(vector<pair<T,T>> v) : N(v.size()), points(move(v)){
+  planar_graph(vector<pair<T,T>> v) : N(v.size()), points(move(v)){
     edges.resize(N);
   }
   void set(int i, pair<T,T> pt){

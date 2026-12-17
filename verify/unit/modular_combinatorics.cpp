@@ -110,7 +110,7 @@ void composite_binomials(){
 void binomial_prefixes(){
   using T = soryuusi::modint998244353;
   const std::vector<std::pair<int,int>> queries{{100,99},{15,-1},{75,22},{0,0},{16,80},{100,0},{32,29},{70,13}};
-  const auto result = soryuusi::BinomialCoefficientPrfixSum<T>(queries);
+  const auto result = soryuusi::BinomialCoefficientPrefixSum<T>(queries);
   for(std::size_t id = 0; id < queries.size(); ++id){
     const auto [n,k] = queries[id];
     T sum = k >= 0, choose = 1;

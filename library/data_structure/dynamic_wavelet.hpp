@@ -7,6 +7,7 @@
 #include <utility>
 #include <vector>
 #include "dynamic_bit_vector.hpp"
+#include "internal/wavelet_partition.hpp"
 
 namespace soryuusi {
 
@@ -38,15 +39,17 @@ struct DynamicWavelet{
           return bits;
         });
         z[k] = data[k].rank(n);
-        if(k && 0 < z[k] && z[k] < n){
-          if(output.empty()) output = v;
-          int left = 0, right = z[k];
-          for(const T& x : v){
-            bool zero = !((x>>k)&1);
-            output[zero ? left : right] = x;
-            left += zero; right += !zero;
+        if constexpr(B > 1){
+          if(k && 0 < z[k] && z[k] < n){
+            if(output.empty()) output = v;
+            int left = 0, right = z[k];
+            for(const T& x : v){
+              bool zero = !((x>>k)&1);
+              output[zero ? left : right] = x;
+              left += zero; right += !zero;
+            }
+            v.swap(output);
           }
-          v.swap(output);
         }
       }
     }
@@ -61,7 +64,7 @@ struct DynamicWavelet{
     }
     T get(int i){
       assert(0 <= i && i < n);
-      T res = 0;
+      std::conditional_t<std::is_same_v<T,bool>,unsigned,T> res = 0;
       for(int k = B-1; k >= 0; --k){
         res <<= 1;
         auto [i0,zero] = data[k].get_and_rank(i);
@@ -119,9 +122,8 @@ struct DynamicWavelet{
 
     int rank(int l, int r, T x){
       assert(0 <= l && l <= r && r <= n);
-      if constexpr(std::is_signed_v<T>) if(x < 0) return 0;
-      if constexpr(std::is_integral_v<T> && B < std::numeric_limits<T>::digits)
-        if(x >> B) return 0;
+      if(internal::wavelet_negative(x)) return 0;
+      if(internal::wavelet_above_width<B>(x)) return 0;
       for(int k = B-1; k >= 0 && l != r; --k){
         auto [l0,r0] = data[k].rank_pair(l,r);
         if((x >> k) & 1) l += z[k] - l0, r += z[k] - r0;
@@ -132,7 +134,7 @@ struct DynamicWavelet{
 
     T range_kth(int l, int r, int x){
       assert(0 <= l && l <= r && r <= n && 0 <= x && x < r-l);
-      T res = 0;
+      std::conditional_t<std::is_same_v<T,bool>,unsigned,T> res = 0;
       for(int k = B-1; k >= 0; k--){
         res <<= 1;
         auto [l0,r0] = data[k].rank_pair(l,r);
@@ -144,9 +146,9 @@ struct DynamicWavelet{
 
     int count_lt(int l, int r, T x){
       assert(0 <= l && l <= r && r <= n);
-      if constexpr(std::is_integral_v<T>){
+      if constexpr(std::numeric_limits<T>::is_integer){
         if(x <= 0) return 0;
-        if constexpr(B < std::numeric_limits<T>::digits) if(x >> B) return r-l;
+        if(internal::wavelet_above_width<B>(x)) return r-l;
       }
       int res = 0;
       for(int k = B-1; k >= 0 && l != r; --k){

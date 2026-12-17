@@ -11,7 +11,7 @@ using namespace std;
 
 //c_k = min_{k=i+j}(a_i+b_j), a:convex, b:arbitrary
 template<class T, class Compare = less<T>>
-vector<T> min_plus_convolution_conv_arb(const vector<T> a, const vector<T> b, const Compare &comp = Compare(), [[maybe_unused]] T INF = numeric_limits<T>::max()){
+vector<T> min_plus_convolution_conv_arb_monotone_minima(const vector<T> a, const vector<T> b, const Compare &comp = Compare(), [[maybe_unused]] T INF = numeric_limits<T>::max()){
   int n = a.size(), m = b.size();
   if(!n || !m) return {};
   vector<T> c(n+m-1,a[0]+b[0]);

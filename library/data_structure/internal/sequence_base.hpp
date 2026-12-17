@@ -100,20 +100,22 @@ public:
     assert(this != &other);
     if(!other.root) return;
     assert(arena && other.arena);
-    if(!root && arena == other.arena){root = std::exchange(other.root,nullptr); return;}
-    Node* tail = other.root;
-    if(arena != other.arena){
-      std::vector<Node*> source;
-      source.reserve(other.size());
-      Arena::visit_in_order(other.root,[&](Node* p){source.push_back(p);});
-      tail = arena->engine.build(source.size(),[&](int i){
-        Node* p = make_node(source[i]->value);
-        other.arena->transfer_reference(source[i],arena,p);
-        return p;
-      });
+    if(arena == other.arena){
+      root = root ? arena->engine.join(root,other.root) : other.root;
+      other.root = nullptr;
+      return;
     }
+    std::vector<Node*> source;
+    source.reserve(other.size());
+    Arena::visit_in_order(other.root,[&](Node* p){source.push_back(p);});
+    Node* tail = arena->engine.build(source.size(),[&](int i){
+      Node* p = make_node(source[i]->value);
+      other.arena->transfer_reference(source[i],arena,p);
+      return p;
+    });
     root = arena->engine.join(root,tail);
     other.root = nullptr;
+    for(Node* p : source) other.arena->release(p);
   }
   std::vector<T> to_vector(){
     std::vector<T> result;

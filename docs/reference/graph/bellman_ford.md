@@ -25,10 +25,7 @@ struct Edge;
 BellmanFord(int n0);
 void add_edge(int from, int to, T cost, bool undirected = false);
 pair<bool,vector<T>> distance(int s);
-long long  e();
-long long  op(long long  x, long long  y);
-long long  infty();
-using BellmanFordll = BellmanFord<long long, e, infty, op>;
+// BellmanFordll は長さ long long、加算、無限大 2^60 の設定。
 ```
 
 ## 計算量

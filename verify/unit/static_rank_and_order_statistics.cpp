@@ -15,6 +15,7 @@
 #include "library/data_structure/merge_sort_tree_segtree.hpp"
 #include "library/data_structure/merge_sort_tree_sum.hpp"
 #include "library/data_structure/static_bit_vector.hpp"
+#include "library/data_structure/dynamic_wavelet.hpp"
 #include "library/data_structure/wavelet.hpp"
 #include "library/data_structure/wavelet_bit.hpp"
 #include "library/data_structure/wavelet_segtree.hpp"
@@ -101,6 +102,36 @@ void test_wavelets(int n, int pattern) {
       assert(a.range_kth(l,r,k) == sorted[k] && b.range_kth(l,r,k) == sorted[k]);
       assert(c.range_kth(l,r,k) == sorted[k] && d.range_kth(l,r,k) == sorted[k]);
     }
+  }
+}
+
+template<class T, int B>
+void test_wavelet_key_type() {
+  const std::vector<T> keys{1,0,1};
+  const std::vector<long long> weights{2,3,4};
+  soryuusi::Wavelet<T,B> plain(keys);
+  soryuusi::DynamicWavelet<T,B> dynamic(keys);
+  soryuusi::Wavelet_Sum<T,long long,B> sum_tree(keys,weights);
+  soryuusi::Wavelet_BIT<T,long long,B> bit_tree(keys,weights);
+  soryuusi::Wavelet_Segtree<T,long long,[](long long a,long long b){return a+b;},[]{return 0LL;},B> seg_tree(keys,weights);
+  auto check = [](auto& tree) {
+    if constexpr (requires {tree.get(0).first;}) assert(tree.get(0).first == T(1));
+    else assert(tree.get(0) == T(1));
+    assert(tree.range_kth(0,3,0) == T(0));
+    assert(tree.range_kth(0,3,2) == T(1) && tree.rank(0,3,T(1)) == 2);
+    if constexpr (B == 2) {
+      assert(tree.rank(0,3,T(4)) == 0);
+      assert(tree.count_lt(0,3,T(4)) == 3 && tree.count_lt(0,3,T(-1)) == 0);
+    }
+  };
+  check(plain);
+  check(dynamic);
+  check(sum_tree);
+  check(bit_tree);
+  check(seg_tree);
+  if constexpr (B == 2) {
+    assert(sum_tree.sum_lt(0,3,T(4)) == 9 && bit_tree.sum_lt(0,3,T(4)) == 9);
+    assert(seg_tree.prod_lt(0,3,T(4)) == 9 && seg_tree.prod_lt(0,3,T(-1)) == 0);
   }
 }
 
@@ -206,6 +237,8 @@ int main() {
   test_rank();
   for(int n : {0,1,63,64,65,129}) for(int pattern = 0; pattern < 4; ++pattern) test_wavelets(n,pattern);
   test_wide_unsigned();
+  test_wavelet_key_type<__int128_t,2>();
+  test_wavelet_key_type<bool,1>();
   test_merge_trees();
   test_noncommutative_merge();
   std::cout << "static_rank_and_order_statistics: all tests passed\n";

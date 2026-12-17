@@ -1,5 +1,6 @@
 #include <cassert>
 #include <iostream>
+#include <sstream>
 #include <utility>
 #include <vector>
 
@@ -11,6 +12,20 @@ struct NonDefaultCost{
 };
 
 int main(){
+  {
+    std::istringstream cin("1 2 2 3 1 2 1 2 1 2 1 2");
+    int vertices = 3, count = 2;
+    readg_static(a,vertices++,count++);
+    assert(vertices == 4 && count == 3 && a.size() == 3 && a.degree(1) == 2);
+    readgd_static(b,2,1);
+    assert(b.degree(0) == 1 && b.degree(1) == 0);
+    readgdrev_static(c,2,1);
+    assert(c.degree(0) == 0 && c.degree(1) == 1);
+    readt_static(d,2);
+    assert(d.degree(0) == 1 && d.degree(1) == 1);
+    readtp_static(e,3);
+    assert(e.degree(0) == 1 && e.degree(1) == 2 && e.degree(2) == 1);
+  }
   soryuusi::static_graph graph(4,6);
   graph.add_edge(0,1,true);
   graph.add_edge(0,2,true);

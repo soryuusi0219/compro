@@ -67,10 +67,11 @@ ACLありではACLのincludeを保持し、ACLなしではACLも提出コード�
 `submit_A.cpp` の生成だけを行います。問題ソース、tester、設定ファイルなどの既存ファイルは上書きしません。
 
 CIはmainへのpush、PR、手動実行で起動します。全ターゲットの入力を照合し、成功記録のないものだけを
-`verify_shards.py` で最大32グループに分け、最大8ジョブを並列実行します。同じオンライン問題のverifyは
+`verify_shards.py` で Library Checker・unit を最大32グループ、AOJ を最大4グループに分け、最大8ジョブを並列実行します。同じオンライン問題のverifyは
 同じグループでケースを再利用します。各ジョブは割り当てられたターゲットを順に検証し、ターゲット単位の結果を
 グループ単位のartifactに保存します。PRではcheckoutされたmerge結果を検証します。
 CIは Ubuntu 24.04 ランナーの Git・Make・g++ と、`setup-python` で用意した Python 3.12 を使います。
+AOJ のケース取得で一時的な通信エラーが起きた場合は2回まで再試行します。取得できなかったターゲットは `DOWNLOAD_ERROR` と表示し、未検証として扱います。
 同じPR・refの古いworkflowはキャンセルします。依存関係・reference・ツールのテストは毎回実行します。
 
 ## 成功記録と再実行

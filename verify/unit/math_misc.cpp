@@ -5,10 +5,14 @@
 #include <limits>
 #include <numeric>
 #include <sstream>
+#include <tuple>
 #include <vector>
 
 #include "library/math/binomial_coefficient_prefix_sum.hpp"
+#include "library/math/bitmatrix.hpp"
+#include "library/math/convolution_bit_xor_general.hpp"
 #include "library/math/convolution_plus_max.hpp"
+#include "library/math/determinant_sparse.hpp"
 #include "library/math/discrete_logarithm.hpp"
 #include "library/math/gf2.hpp"
 #include "library/math/math.hpp"
@@ -28,7 +32,7 @@ using mint = soryuusi::modint998244353;
 void test_binomial_prefix_sum() {
   std::vector<std::pair<int,int>> queries;
   for(int n = 0; n <= 20; ++n) for(int k = 0; k <= n; ++k) queries.emplace_back(n,k);
-  auto result = soryuusi::BinomialCoefficientPrfixSum<mint>(queries);
+  auto result = soryuusi::BinomialCoefficientPrefixSum<mint>(queries);
   for(int q = 0; q < (int)queries.size(); ++q) {
     auto [n,k] = queries[q];
     mint expected = 0, choose = 1;
@@ -59,6 +63,15 @@ void test_plus_max_convolution() {
   const std::vector<long long> ones(28,1), negatives(28,-1);
   assert(soryuusi::plus_max_convolution(ones,ones)[27] == 28);
   assert(soryuusi::plus_max_convolution(negatives,negatives)[27] == -28);
+  const std::vector<short> narrow(28,-1);
+  assert(soryuusi::plus_max_convolution(narrow,narrow)[27] == -28);
+  assert(soryuusi::convolution_bitxor_general(std::vector<int>(16385),std::vector<int>{0}) == std::vector<int>(32768));
+  std::vector<int> x(129), y(74);
+  for(int i = 0; i < (int)x.size(); ++i) x[i] = i%7-3;
+  for(int i = 0; i < (int)y.size(); ++i) y[i] = i%5-2;
+  std::vector<int> xor_sum(256);
+  for(int i = 0; i < (int)x.size(); ++i) for(int j = 0; j < (int)y.size(); ++j) xor_sum[i^j] += x[i]*y[j];
+  assert(soryuusi::convolution_bitxor_general(x,y) == xor_sum);
 }
 
 void test_number_theory_boundaries() {
@@ -139,7 +152,27 @@ soryuusi::Matrix<mint> naive_adjugate(const soryuusi::Matrix<mint>& matrix) {
   return result;
 }
 
+template<class T>
+void check_field_determinant_sign() {
+  const soryuusi::Matrix<T> matrix{{0,1},{1,0}};
+  assert(matrix.det() == T(1) && matrix.lu_decompose().det() == T(1));
+  const std::vector<std::tuple<int,int,T>> entries{{0,1,T(1)},{1,0,T(1)}};
+  assert(soryuusi::determinant_sparse(2,entries) == T(1));
+}
+
 void test_matrix() {
+  check_field_determinant_sign<soryuusi::GF2<8>>();
+  check_field_determinant_sign<soryuusi::Nimber>();
+  const soryuusi::Matrix<__int128_t> wide{{2,1},{1,1}};
+  assert(wide.det() == 1 && !soryuusi::BitMatrix(wide).get(0,0));
+  soryuusi::Matrix<double> scaled(3,3);
+  scaled[0][0] = 1e20;
+  scaled[1][2] = 1e-16;
+  scaled[2][1] = 1;
+  assert(std::abs(soryuusi::characteristic_polynomial(scaled)[0]-10000) < 1e-8);
+  soryuusi::Matrix<int> chained{{2}};
+  (chained *= soryuusi::Matrix<int>{{3}}) *= soryuusi::Matrix<int>{{4}};
+  assert(chained[0][0] == 24);
   soryuusi::Matrix<mint> a{{1,2},{3,4}};
   soryuusi::Matrix<mint> b{{5,6},{7,8}};
   assert((a*b == soryuusi::Matrix<mint>{{19,22},{43,50}}));

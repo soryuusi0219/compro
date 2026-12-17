@@ -11,9 +11,9 @@ namespace soryuusi {
 
 using namespace std;
 
-template<class C = char, C MIN_CHARCTER = 'a', C MAX_CHARCTER = 'z', bool USE_MAP = false>
+template<class C = char, C MIN_CHARACTER = 'a', C MAX_CHARACTER = 'z', bool USE_MAP = false>
 struct Eertree{
-  static constexpr int ALPHA = MAX_CHARCTER - MIN_CHARCTER + 1;
+  static constexpr int ALPHA = MAX_CHARACTER - MIN_CHARACTER + 1;
   using VC = conditional_t<is_same_v<C, char>, string, vector<C>>;
   using maptype = conditional_t<USE_MAP, map<C,int>, array<int,ALPHA>>;
   private:
@@ -28,7 +28,7 @@ struct Eertree{
       nxt.emplace_back();
       const int id = p.size()-1;
       if constexpr (USE_MAP) nxt[par].emplace(c,id);
-      else nxt[par][c-MIN_CHARCTER] = id;
+      else nxt[par][c-MIN_CHARACTER] = id;
       return id;
     }
     int extendable_suffix(int pos, C c, int v) const {
@@ -61,7 +61,7 @@ struct Eertree{
         const auto it = nxt[i].find(c);
         return it == nxt[i].end() ? -1 : it->second;
       }else{
-        const int child = nxt[i][c-MIN_CHARCTER];
+        const int child = nxt[i][c-MIN_CHARACTER];
         return child == 0 ? -1 : child;
       }
     }

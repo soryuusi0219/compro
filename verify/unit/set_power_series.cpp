@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "library/math/convolution_subset.hpp"
+#include "library/math/gf2.hpp"
 #include "library/math/modint.hpp"
 #include "library/math/set_power_series.hpp"
 #include "library/math/internal/internal_bit.hpp"
@@ -125,6 +126,20 @@ int main(){
   using Dynamic = soryuusi::dynamic_modint<0>;
   using Wide = soryuusi::static_modint64<18446744073709551557ULL>;
   Dynamic::set_mod(2147483647);
+  using Extension = soryuusi::GF2<8>;
+  using Series = SPS<Extension>;
+  const Series f{1,1,2,3};
+  assert(f.pow(3) == f*f*f);
+  const Series zero_constant{0,1,2,3};
+  assert(soryuusi::composition(std::vector<Extension>{0,0,1},zero_constant) == zero_constant*zero_constant);
+  assert(soryuusi::composition(std::vector<Extension>{0,0,1},f) == f*f);
+  const Series functional{1,2,3,4}, squared = f*f;
+  Extension inner = 0;
+  for(std::size_t i = 0; i < f.size(); ++i) inner += squared[i]*functional[f.size()-1-i];
+  assert(soryuusi::power_projection(f,functional,3)[2] == inner);
+  const SPS<int> zero(1<<12);
+  assert(soryuusi::power_projection(zero,zero,13) == std::vector<int>(13));
+  assert(soryuusi::composition(std::vector<int>(13),zero) == zero);
   check_convolutions<long long>();
   check_convolutions<Mint>();
   check_series<Mint>(true);

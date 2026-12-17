@@ -224,6 +224,22 @@ template<class Manager> void copy_sorted_blocks(){
 }
 }
 
+template<class Manager>
+void recycle_concat_nodes() {
+  Manager a, b;
+  auto left = a.new_sequence(std::vector<Entry>{{2,"a"},{1,"b"},{3,"c"}});
+  auto right = b.new_sequence();
+  const auto tracked = left.ref_at(1);
+  left.sort_dec(0,3);
+  for(int i = 0; i < 20; ++i){
+    right.concat(std::move(left));
+    assert(left.empty() && right.index_of(tracked) == 2);
+    left.concat(std::move(right));
+    assert(right.empty() && left.index_of(tracked) == 2);
+  }
+  assert(left.prod_all() == "cab" && a.allocated_nodes() == 6 && b.allocated_nodes() == 4);
+}
+
 int main(){
   using Splay = SplaySortable<int,std::string,op,identity>;
   using Treap = TreapSortable<int,std::string,op,identity,std::greater<int>>;
@@ -235,6 +251,8 @@ int main(){
       Affine,map_key,affine_compose,affine_id,int,map_value,compose_value,value_id>;
   using BothTreap = LazyMonotoneTreapSortable<int,std::string,op,identity,
       Affine,map_key,affine_compose,affine_id,int,map_value,compose_value,value_id>;
+  recycle_concat_nodes<Splay>();
+  recycle_concat_nodes<TreapSortable<int,std::string,op,identity>>();
   random_operations<Splay>();
   random_operations<Treap>(std::greater<int>{});
   random_operations<LazySplay>();

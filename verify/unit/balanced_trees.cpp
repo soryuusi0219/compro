@@ -145,6 +145,21 @@ template<class Manager> void split_pending_sequence(){
   assert(left.to_vector() == std::vector<S>({{9,1},{7,1},{5,1},{3,1},{1,1}}));
 }
 
+template<class Manager>
+void recycle_concat_nodes(){
+  Manager a, b;
+  auto left = a.new_sequence(std::vector<std::string>{"a","b","c"});
+  auto right = b.new_sequence();
+  const auto tracked = left.ref_at(1);
+  for(int i = 0; i < 20; ++i){
+    right.concat(std::move(left));
+    assert(left.empty() && right.index_of(tracked) == 1);
+    left.concat(std::move(right));
+    assert(right.empty() && left.index_of(tracked) == 1);
+  }
+  assert(left.prod_all() == "abc" && a.allocated_nodes() == 3 && b.allocated_nodes() == 3);
+}
+
 void cartesian(){
   auto [empty_parent,empty_left,empty_right,empty_root] = cartesian_tree(std::vector<int>{});
   assert(empty_parent.empty() && empty_left.empty() && empty_right.empty() && empty_root == 0);
@@ -307,6 +322,8 @@ int main(){
   split_pending_sequence<LazyTreapSequence<S,op,e,F,mapping,composition,id>>();
   noncommutative_sequence<SplayTree<std::string,concatenate,empty_string>>();
   noncommutative_sequence<TreapSequence<std::string,concatenate,empty_string>>();
+  recycle_concat_nodes<SplayTree<std::string,concatenate,empty_string>>();
+  recycle_concat_nodes<TreapSequence<std::string,concatenate,empty_string>>();
   cartesian();wavelets();wavelet_boundaries();forests();preferred_paths();
   std::cout << "balanced_trees: all tests passed\n";
 }

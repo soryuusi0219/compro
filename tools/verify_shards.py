@@ -9,6 +9,7 @@ from verify_cache import problem_url
 
 
 SHARD_COUNT = 32
+AOJ_SHARD_COUNT = 4
 
 
 def shard_matrix(targets):
@@ -17,7 +18,8 @@ def shard_matrix(targets):
         name = target['name']
         # Variants of one problem can reuse the generated cases in one job.
         key = problem_url(target) if target['kind'] == 'online' else name
-        shard = int(hashlib.sha256(key.encode()).hexdigest(), 16) % SHARD_COUNT
+        hashed = int(hashlib.sha256(key.encode()).hexdigest(), 16)
+        shard = SHARD_COUNT + hashed % AOJ_SHARD_COUNT if name.startswith('aoj/') else hashed % SHARD_COUNT
         shards.setdefault(shard, []).append(name)
     return {'include': [dict(shard=shard, targets=names) for shard, names in sorted(shards.items())]}
 

@@ -3,17 +3,37 @@
 #include <algorithm>
 #include <cassert>
 #include <cstddef>
+#include <limits>
 #include <span>
 #include <utility>
 #include <vector>
 
 #include "internal/internal_bit.hpp"
+#include "internal/modint_traits.hpp"
 #include "convolution_subset.hpp"
 #include "modint_factorials.hpp"
 
 namespace soryuusi {
 
 using namespace std;
+
+namespace internal {
+
+template<class T>
+T set_series_scalar(long long value){
+  if constexpr (std::numeric_limits<T>::is_specialized || is_modint_like_v<T>) return T(value);
+  else {
+    T result = 0, one = 1;
+    auto n = value < 0 ? 0ULL-static_cast<unsigned long long>(value) : static_cast<unsigned long long>(value);
+    for(; n; n >>= 1){
+      if(n&1) result += one;
+      if(n > 1) one += one;
+    }
+    return value < 0 ? -result : result;
+  }
+}
+
+}  // namespace internal
 
 template<typename T>
 struct SetPowerSeries : vector<T>{
@@ -187,16 +207,16 @@ public:
       if(k&1) constant *= base;
       if(k > 1) base *= base;
     }
-    return power_blocks(SPS{constant},T(exponent));
+    return power_blocks(SPS{constant},internal::set_series_scalar<T>(exponent));
   }
   SPS pow_rational(T m) const {
     assert(soryuusi::has_single_bit(this->size()) && this->front() == T(1));
     if(m == T(0)) return pow(0);
     if(m == T(1)) return *this;
-    if(m == T(2)) return *this * *this;
-    return power_blocks(SPS{T(1)},m-T(dim()));
+    if(m == T(1)+T(1)) return *this * *this;
+    return power_blocks(SPS{T(1)},m-internal::set_series_scalar<T>(dim()));
   }
-  SPS sqrt() const {return pow_rational(T(1)/T(2));}
+  SPS sqrt() const {return pow_rational(T(1)/(T(1)+T(1)));}
 };
 
 namespace internal {
@@ -245,19 +265,20 @@ vector<T> power_projection(const SetPowerSeries<T>& f, const SetPowerSeries<T>& 
   vector<T> result(m);
   const T c = f[0];
   if(c == T(0)){
-    T fact = 1;
+    T fact = 1, factor = 1;
     for(int i = 0; i <= limit; ++i){
       result[i] = coefficient[i]*fact;
-      fact *= T(i+1);
+      if(i < limit) fact *= factor, factor += T(1);
     }
   }else{
     vector<T> powers(m,T(1));
     if(c != T(1)) for(int i = 1; i < m; ++i) powers[i] = powers[i-1]*c;
-    for(int j = 0; j < m; ++j){
-      T falling = 1;
+    T degree = 0;
+    for(int j = 0; j < m; ++j, degree += T(1)){
+      T falling = 1, factor = degree;
       for(int i = 0, d = std::min(j,limit); i <= d; ++i){
         result[j] += coefficient[i]*falling*powers[j-i];
-        falling *= T(j-i);
+        if(i < d) falling *= factor, factor -= T(1);
       }
     }
   }
@@ -282,16 +303,17 @@ SetPowerSeries<T> composition(const vector<T>& F, const SetPowerSeries<T>& f){
   vector<SPS> g(limit+1,SPS(1));
   const T c = f[0];
   if(c == T(0)){
-    T fact = 1;
+    T fact = 1, factor = 1;
     for(int i = 0; i <= limit; ++i){
       g[i][0] = F[i]*fact;
-      fact *= T(i+1);
+      if(i < limit) fact *= factor, factor += T(1);
     }
   }else{
-    vector<T> derivatives(limit+1);
+    vector<T> derivatives(limit+1), order(limit+1);
+    for(int i = 1; i <= limit; ++i) order[i] = order[i-1]+T(1);
     int active = 0;
     for(auto it = F.rbegin(); it != F.rend(); ++it){
-      for(int i = active; i > 0; --i) derivatives[i] = derivatives[i]*c+derivatives[i-1]*T(i);
+      for(int i = active; i > 0; --i) derivatives[i] = derivatives[i]*c+derivatives[i-1]*order[i];
       derivatives[0] = derivatives[0]*c+*it;
       active = std::min(active+1,limit);
     }

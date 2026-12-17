@@ -12,7 +12,7 @@ int main() {
   soryuusi::cin >> n >> q;
   std::vector<long long> value(n);
   for(auto& x : value) soryuusi::cin >> x;
-  soryuusi::EularTour<long long,op,identity> tree(value);
+  soryuusi::EulerTour<long long,op,identity> tree(value);
   for(int v = 1; v < n; ++v) {
     int parent;
     soryuusi::cin >> parent;

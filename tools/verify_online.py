@@ -11,8 +11,33 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
+import time
 
 from verify_cache import ROOT, CacheError, atomic_json, case_policy, digest, file_digest, now
+
+
+DOWNLOAD_ERROR_EXIT = 2
+
+
+class CaseDownloadError(CacheError):
+    pass
+
+
+def download_cases(problem, url, *, retry_network):
+    if not retry_network:
+        return problem.download_system_cases()
+    from requests.exceptions import ConnectionError, HTTPError, Timeout
+
+    for delay in (1, 3, None):
+        try:
+            return problem.download_system_cases()
+        except (ConnectionError, HTTPError, Timeout) as error:
+            status = error.response.status_code if isinstance(error, HTTPError) and error.response is not None else None
+            if delay is None or (status is not None and status != 429 and not 500 <= status < 600):
+                raise CaseDownloadError(f'{url}: {error}') from error
+            logging.warning('Retrying system case download for %s in %ss: %s', url, delay, error)
+            time.sleep(delay)
 
 
 def increase_stack_limit():
@@ -82,14 +107,14 @@ def prepare_cases(url, suite, *, refresh=False):
     except (KeyError, ValueError, TypeError):
         age = float('inf')
     if refresh or stamp.get('suite') != suite or not actual or actual != stamp.get('cases') or not 0 <= age < case_policy()['max_age_days'] * 86400:
-        cases = problem.download_system_cases()
+        cases = download_cases(problem, url, retry_network=suite['kind'] == 'aoj')
         if not cases:
-            raise CacheError(f'no system cases available: {url}')
+            raise CaseDownloadError(f'no system cases available: {url}')
+        if any(case.input_data is None or case.output_data is None for case in cases):
+            raise CaseDownloadError(f'incomplete system case: {url}')
         shutil.rmtree(directory / 'test', ignore_errors=True)
         (directory / 'test').mkdir(parents=True)
         for i, case in enumerate(cases):
-            if case.input_data is None or case.output_data is None:
-                raise CacheError(f'incomplete system case: {url}')
             (directory / 'test' / f'case-{i:05}.in').write_bytes(case.input_data)
             (directory / 'test' / f'case-{i:05}.out').write_bytes(case.output_data)
         actual = cases_digest(directory / 'test')
@@ -140,5 +165,8 @@ if __name__ == '__main__':
     logging.basicConfig(level=logging.INFO)
     try:
         raise SystemExit(main())
+    except CaseDownloadError as error:
+        print(f'DOWNLOAD_ERROR: {error}', file=sys.stderr)
+        raise SystemExit(DOWNLOAD_ERROR_EXIT)
     except (CacheError, subprocess.CalledProcessError) as error:
         raise SystemExit(str(error))

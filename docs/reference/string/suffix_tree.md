@@ -17,7 +17,7 @@
 主要な宣言（補助型・補助関数を含む抜粋）:
 
 ```cpp
-template<class C = char, C MIN_CHARCTER = 'a', C MAX_CHARCTER = 'z', bool USE_MAP = false>
+template<class C = char, C MIN_CHARACTER = 'a', C MAX_CHARACTER = 'z', bool USE_MAP = false>
 struct SuffixTree;
 using VC = conditional_t<is_same_v<C, char>, string, vector<C>>;
 using maptype = conditional_t<USE_MAP, map<C,int>, array<int,ALPHA>>;

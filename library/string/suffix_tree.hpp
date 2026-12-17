@@ -16,9 +16,9 @@ namespace soryuusi {
 
 using namespace std;
 
-template<class C = char, C MIN_CHARCTER = 'a', C MAX_CHARCTER = 'z', bool USE_MAP = false>
+template<class C = char, C MIN_CHARACTER = 'a', C MAX_CHARACTER = 'z', bool USE_MAP = false>
 struct SuffixTree{
-  static constexpr int ALPHA = MAX_CHARCTER - MIN_CHARCTER + 1;
+  static constexpr int ALPHA = MAX_CHARACTER - MIN_CHARACTER + 1;
   using VC = conditional_t<is_same_v<C, char>, string, vector<C>>;
   using maptype = conditional_t<USE_MAP, map<C,int>, array<int,ALPHA>>;
   
@@ -56,11 +56,11 @@ struct SuffixTree{
       if constexpr (USE_MAP) {
         auto it = nodes[node].next.find(c);
         return it != nodes[node].next.end() ? it->second : -1;
-      }else return MIN_CHARCTER <= c && c <= MAX_CHARCTER ? nodes[node].next[c - MIN_CHARCTER] : -1;
+      }else return MIN_CHARACTER <= c && c <= MAX_CHARACTER ? nodes[node].next[c - MIN_CHARACTER] : -1;
     }
     inline void set_next(int node, C c, int next_node) {
       if constexpr (USE_MAP) nodes[node].next[c] = next_node;
-      else nodes[node].next[c - MIN_CHARCTER] = next_node;
+      else nodes[node].next[c - MIN_CHARACTER] = next_node;
     }
     inline int create_node(int l, int r) {
       nodes.emplace_back(l, r);

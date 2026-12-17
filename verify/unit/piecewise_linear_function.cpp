@@ -39,6 +39,9 @@ int main() {
   cropped.shift(2,5);
   assert(cropped.eval(3) == f.eval(1)+5);
 
+  Function decreasing;
+  decreasing.push_back(2,-1,2);
+  assert(decreasing.get_min_with_linear(0) == -1);
   Function jump;
   jump.push_back(2,1,-2);
   assert((Function::max_plus_convolution(jump,jump).to_vect(true) == std::vector<long long>{0,1,2,1,0}));

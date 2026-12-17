@@ -92,7 +92,7 @@ void test_noncommutative(){
 
 void test_deep_tree(){
   const int n = 200000;
-  soryuusi::SimpleEularTour tour(n);
+  soryuusi::SimpleEulerTour tour(n);
   soryuusi::Rerooting<long long,sum,zero,int,identity> dp(n,std::vector<long long>(n,1));
   std::vector<std::vector<long long>> graph(n);
   for(int i = 1; i < n; ++i){

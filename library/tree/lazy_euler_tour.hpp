@@ -14,7 +14,7 @@ namespace soryuusi {
 using namespace std;
 
 template<class S, auto op, auto e, class F, auto mapping, auto composition, auto id>
-struct lazy_EularTour{
+struct lazy_EulerTour{
   static_assert(is_invocable_r_v<S, decltype(op), S, S>, "op must be callable with (S, S) and return a value convertible to S");
   static_assert(is_invocable_r_v<S, decltype(e)>, "e must be callable with no arguments and return a value convertible to S");
   static_assert(is_invocable_r_v<S, decltype(mapping), F, S>, "mapping must be callable with (F, S) and return a value convertible to S");
@@ -22,7 +22,7 @@ struct lazy_EularTour{
   static_assert(is_invocable_r_v<F, decltype(id)>, "id must be callable with no arguments and return a value convertible to F");
 
   static constexpr int inf = 1ll << 30;
-  using StaticRMQ = SimpleEularTour::StaticRMQ;
+  using StaticRMQ = SimpleEulerTour::StaticRMQ;
   int N = 0;
   bool is_built = false;
   static_graph<> G;
@@ -31,7 +31,7 @@ struct lazy_EularTour{
   vector<S> data;
   StaticRMQ depth;
   LazySegtree<S,op,e,F,mapping,composition,id> seg;
-  lazy_EularTour(int n) : N(n), G(N,2*N-2) {
+  lazy_EulerTour(int n) : N(n), G(N,2*N-2) {
     invertex.resize(N);
     outvertex.resize(N);
     tourid.resize(2*N-1);
@@ -39,7 +39,7 @@ struct lazy_EularTour{
     inseg.resize(N);
     outseg.resize(N);
   }
-  lazy_EularTour(const vector<S>& a) : N(a.size()), G(N,2*N-2), data(a){
+  lazy_EulerTour(const vector<S>& a) : N(a.size()), G(N,2*N-2), data(a){
     invertex.resize(N);
     outvertex.resize(N);
     tourid.resize(2*N-1);

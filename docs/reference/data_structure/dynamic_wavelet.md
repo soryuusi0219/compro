@@ -12,6 +12,8 @@
 
 検索境界は格納可能な B bit の範囲外でもよい。`count_interval(l,r,lower,upper)` では `lower ≤ upper`。
 
+添字と `range_kth(l,r,k)` の順位 `k` は0始まり。区間は `[l,r)`。`bool` の格納幅には1を指定する。
+
 ## インターフェース
 
 ```cpp
@@ -39,6 +41,8 @@ DynamicWavelet clone();
 ## 依存関係
 
 - [dynamic_bit_vector.hpp](dynamic_bit_vector.md)
+
+- [internal/wavelet_partition.hpp](internal/wavelet_partition.md)
 
 ## Verify・利用例
 

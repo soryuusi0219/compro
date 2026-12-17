@@ -8,6 +8,8 @@
 
 edge_range・イテレータは隣接配列を借用します。コピーしたグラフ本体は独立しています。借用元の破棄・move・代入・再buildや、公開配列の再確保後には取得済みのrange・イテレータを使用せず取り直してください。
 
+頂点番号は0始まり。`readg_static`、`readgd_static`、`readgdrev_static`、`readt_static`、`readtp_static` は `cin` から1始まりの番号を読み、0始まりに変換して構築する。
+
 ## インターフェース
 
 ```cpp

@@ -4,11 +4,13 @@
 #include <utility>
 #include <vector>
 
+#include "library/graph/bellman_ford.hpp"
 #include "library/graph/chromatic_number.hpp"
 #include "library/graph/chromatic_polynomial.hpp"
 #include "library/graph/enumerate_cliques.hpp"
 #include "library/graph/enumerate_cliques_small_n.hpp"
 #include "library/graph/planar_graph.hpp"
+#include "library/math/gf2.hpp"
 #include "library/math/modint.hpp"
 #include "library/tree/steiner_tree.hpp"
 
@@ -51,6 +53,9 @@ void test_cliques_and_coloring() {
   const std::vector<std::vector<int>> edge{{1},{0}};
   const auto p = soryuusi::chromatic_polynomial<soryuusi::static_modint<2>>(edge);
   assert(p.size() == 3 && p[0] == 0 && p[1] == 1 && p[2] == 1);
+  using Field = soryuusi::GF2<8>;
+  const std::vector<std::vector<int>> triangle{{1,2},{0,2},{0,1}};
+  assert((soryuusi::chromatic_polynomial<Field>(triangle) == std::vector<Field>{0,0,1,1}));
 }
 
 void test_steiner_tree() {
@@ -65,7 +70,7 @@ void test_steiner_tree() {
 
 void test_planar_graph() {
   std::vector<std::pair<long long,long long>> points{{0,0},{4,0},{4,3},{0,3}};
-  soryuusi::planer_graph<long long> graph(points);
+  soryuusi::planar_graph<long long> graph(points);
   graph.add_edge(0,1);
   graph.add_edge(1,2);
   graph.add_edge(2,3);
@@ -77,7 +82,7 @@ void test_planar_graph() {
   assert(std::find(areas.begin(),areas.end(),24) != areas.end());
   assert(std::find(areas.begin(),areas.end(),-24) != areas.end());
 
-  soryuusi::planer_graph<long long> divided({{0,0},{2,0},{4,0},{0,2},{2,2},{4,2}});
+  soryuusi::planar_graph<long long> divided({{0,0},{2,0},{4,0},{0,2},{2,2},{4,2}});
   for(auto [u,v] : std::vector<std::pair<int,int>>{{0,1},{1,2},{2,5},{5,4},{4,3},{3,0},{1,4}}) divided.add_edge(u,v);
   assert(divided.build() == 3);
   assert(divided.get_areas() == std::vector<long long>({8,8,-16}));

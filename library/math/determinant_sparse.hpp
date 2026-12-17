@@ -61,7 +61,7 @@ struct SparseDeterminantMatrix {
       std::swap(permutation[i],permutation[permutation[i]]);
       odd = !odd;
     }
-    return odd ? T(-1) : T(1);
+    return odd ? -T(1) : T(1);
   }
 
   // All off-diagonal entries are in the row or column of the center.

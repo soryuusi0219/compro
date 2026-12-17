@@ -8,6 +8,8 @@ Euler tour上の部分木作用と集約、LCA。mappingが部分木の集約へ
 
 同じインスタンスでの再構築は保証しない。根や木を変えて構築する場合は新しいインスタンスを作る。
 
+頂点番号と Euler tour 上の位置は0始まり。
+
 ## インターフェース
 
 ```cpp
@@ -18,14 +20,14 @@ Euler tour上の部分木作用と集約、LCA。mappingが部分木の集約へ
 
 ```cpp
 template<class S, auto op, auto e, class F, auto mapping, auto composition, auto id>
-struct lazy_EularTour;
-using StaticRMQ = SimpleEularTour::StaticRMQ;
+struct lazy_EulerTour;
+using StaticRMQ = SimpleEulerTour::StaticRMQ;
 StaticRMQ();
 StaticRMQ(vector<pair<int,int>> v);
 pair<int,int> naive_prod(int l, int r) const;
 pair<int,int> prod(int l, int r) const;
-lazy_EularTour(int n);
-lazy_EularTour(const vector<S>& a);
+lazy_EulerTour(int n);
+lazy_EulerTour(const vector<S>& a);
 void add_edge(int u, int v);
 void build(int root = 0);
 int get_depth(int u);

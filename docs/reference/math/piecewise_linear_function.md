@@ -8,6 +8,8 @@
 
 定義域は両端を含む整数区間で、長さ0は1点を表す。線形結合と点ごとの最小・最大は定義域の共通部分で計算する。共通部分が空の場合は既定のゼロ値1点を返す。max-plus 畳み込みの定義域は両入力の区間の和。座標の右端 + 1、傾きの差、値の差や途中評価も `T` に収まること。
 
+`get_min_with_linear(a)` は整数点での `f(x)+a*x` の最小を返し、ジャンプ直前も調べる。第2引数に `false` を渡す場合はジャンプのない関数を用いる。
+
 ## インターフェース
 
 ```cpp
@@ -29,7 +31,7 @@ inline PiecewiseLinearFunction& shift_y(T dy);
 inline PiecewiseLinearFunction& shift(T dx, T dy);
 inline size_t size() const;
 PiecewiseLinearFunction& add_linear(T a, T b);
-T get_min_with_linear(T a, bool has_jmp = false) const;
+T get_min_with_linear(T a, bool has_jmp = true) const;
 T eval(T x) const;
 vector<T> to_vect(bool include_right = false);
 void push_back(T length, T slope, T jump = 0);

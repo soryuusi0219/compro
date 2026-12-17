@@ -48,7 +48,7 @@ void add_edges(Tree& tree) {
 }  // namespace
 
 int main() {
-  soryuusi::SimpleEularTour simple(7);
+  soryuusi::SimpleEulerTour simple(7);
   add_edges(simple);
   simple.build();
   assert(simple.lca(3,4) == 1);
@@ -56,7 +56,7 @@ int main() {
   assert(simple.dist(4,6) == 5);
 
   std::vector<long long> values = {1,2,3,4,5,6,7};
-  soryuusi::EularTour<long long,sum,zero> euler(values);
+  soryuusi::EulerTour<long long,sum,zero> euler(values);
   add_edges(euler);
   euler.build();
   assert(euler.lca(4,6) == 0);
@@ -68,7 +68,7 @@ int main() {
 
   std::vector<SumNode> nodes;
   for(long long value : values) nodes.push_back({value,1});
-  using LazyEuler = soryuusi::lazy_EularTour<
+  using LazyEuler = soryuusi::lazy_EulerTour<
       SumNode,node_sum,empty_node,long long,add_to_node,add_actions,no_action>;
   LazyEuler lazy_euler(nodes);
   add_edges(lazy_euler);

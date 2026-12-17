@@ -8,7 +8,7 @@
 
 管理型の宣言ではarenaと平衡化の作業領域だけを確保します。列はnew_sequence()で作成し、型はManager::Sequenceです。列ハンドルは既定構築・コピー不可、move可能。管理型もコピー不可・move可能です。ハンドルがarenaを共有所有するため、管理型を破棄・moveしても既存の列を使用できます。
 
-split(k)は呼出元を空にして先頭k要素と残りを返します。concat(std::move(other))は相手を空にして末尾へ連結。同一arenaではノードを繋ぎ直し、異arenaでは値を移して連結します。結果は連結先のarenaに属します。cloneは同じarenaに独立したノードを作ります。異arenaへの複製は別の管理型のnew_sequence(sequence.to_vector())で行います。clearは個別回収せず、eraseしたノードは同じarena全体で再利用します。
+split(k)は呼出元を空にして先頭k要素と残りを返します。concat(std::move(other))は相手を空にして末尾へ連結。同一arenaではノードを繋ぎ直し、異arenaでは値と要素参照を移して連結し、移送元ノードを元のarenaに戻します。結果は連結先のarenaに属します。cloneは同じarenaに独立したノードを作ります。異arenaへの複製は別の管理型のnew_sequence(sequence.to_vector())で行います。clearは個別回収せず、eraseしたノードは同じarena全体で再利用します。
 
 遅延版のmappingは値と集約に適合し、反転と可換である必要があります。composition(f,g)はf∘g。長さ依存の作用には値型に長さも含めてください。
 

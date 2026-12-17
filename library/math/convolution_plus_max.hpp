@@ -32,16 +32,20 @@ vector<T> plus_max_convolution(vector<T> a, vector<T> b){
   vector<T> res(k-1,0);
   int previ = 0;
   vector<T> a2(n,0), b2(m,0);
+  auto convolve = []<unsigned long long Mod>(const vector<T>& x, const vector<T>& y){
+    if constexpr (sizeof(T) < sizeof(int)) return convolution<Mod>(vector<int>(x.begin(),x.end()),vector<int>(y.begin(),y.end()));
+    else return convolution<Mod>(x,y);
+  };
   for(int i = 0; i < k; i++){
     auto [val, id] = x[i];
     for(int j = previ; j < i; j++) if((x[j].second < n) != (id < n)) res[id + x[j].second - n] += val;
     if(id < n) a[id] = 0, a2[id] = 1;
     else b[id-n] = 0, b2[id-n] = 1; 
     if(i && i % B == 0){
-      auto c1 = convolution<MOD1>(a,b2);
-      auto d1 = convolution<MOD1>(b,a2);
-      auto c2 = convolution<MOD2>(a,b2);
-      auto d2 = convolution<MOD2>(b,a2);
+      auto c1 = convolve.template operator()<MOD1>(a,b2);
+      auto d1 = convolve.template operator()<MOD1>(b,a2);
+      auto c2 = convolve.template operator()<MOD2>(a,b2);
+      auto d2 = convolve.template operator()<MOD2>(b,a2);
       for(int j = 0; j < n + m - 1; j++){
         long long t = ((c1[j]+d1[j]) * inv1) % MOD1 * MOD2 + ((c2[j]+d2[j]) * inv2) % MOD2 * MOD1;
         t %= M1M2;

@@ -4,7 +4,7 @@
 
 ## 機能・前提条件
 
-文字列を辞書順非増加のLyndon語列へ分解し境界位置列を返す。
+`size()` と添字アクセスを持つ列を辞書順非増加の Lyndon 語列に分解する。境界は0始まりで、末尾には列の長さが入る。
 
 辞書順は列の要素型の比較に従う。高位 bit を含むデータで0〜255のバイト順が必要なら、要素を `unsigned char` にする。
 
@@ -17,6 +17,8 @@
 主要な宣言（補助型・補助関数を含む抜粋）:
 
 ```cpp
+template<class Sequence>
+vector<int> LyndonFactorization(const Sequence& s);
 vector<int> LyndonFactorization(const string& s);
 ```
 

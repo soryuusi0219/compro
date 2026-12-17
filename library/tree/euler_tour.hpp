@@ -14,12 +14,12 @@ namespace soryuusi {
 using namespace std;
 
 template<class S, auto op, auto e>
-struct EularTour{
+struct EulerTour{
   static_assert(is_invocable_r_v<S, decltype(op), S, S>, "op must be callable with (S, S) and return a value convertible to S");
   static_assert(is_invocable_r_v<S, decltype(e)>, "e must be callable with no arguments and return a value convertible to S");
 
   static constexpr int inf = 1ll << 30;
-  using StaticRMQ = SimpleEularTour::StaticRMQ;
+  using StaticRMQ = SimpleEulerTour::StaticRMQ;
   int N = 0;
   bool is_built = false;
   static_graph<> G;
@@ -28,7 +28,7 @@ struct EularTour{
   vector<S> data;
   StaticRMQ depth;
   Segtree<S,op,e> seg;
-  EularTour(int n) : N(n), G(N,2*N-2) {
+  EulerTour(int n) : N(n), G(N,2*N-2) {
     invertex.resize(N);
     outvertex.resize(N);
     tourid.resize(2*N-1);
@@ -36,7 +36,7 @@ struct EularTour{
     inseg.resize(N);
     outseg.resize(N);
   }
-  EularTour(const vector<S>& a) : N(a.size()), G(N,2*N-2), data(a){
+  EulerTour(const vector<S>& a) : N(a.size()), G(N,2*N-2), data(a){
     invertex.resize(N);
     outvertex.resize(N);
     tourid.resize(2*N-1);

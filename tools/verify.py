@@ -13,6 +13,7 @@ import sys
 from typing import Any
 
 from verify_cache import CacheError, Fingerprints, Store, atomic_json, compiler, configurations, flags, problem_url
+from verify_online import DOWNLOAD_ERROR_EXIT
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -243,7 +244,11 @@ def main():
                 if result == 0 and evidence is None:
                     raise VerificationError('helper did not confirm completed system tests')
             if result:
-                store.save(before, status='failed', evidence={'exit_code': result})
+                failure = {'exit_code': result}
+                if target['kind'] == 'online' and result == DOWNLOAD_ERROR_EXIT:
+                    failure['state'] = 'download_error'
+                    print(f"DOWNLOAD_ERROR {target['name']}: system cases unavailable", file=sys.stderr, flush=True)
+                store.save(before, status='failed', evidence=failure)
                 failed = True
                 continue
             after = fingerprints.fingerprint(target)

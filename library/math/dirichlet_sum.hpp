@@ -263,19 +263,19 @@ public:
     for(long long i = 0; i < L; ++i) au[i] = fu(eval_points[i]);
   }
 
-  Dirichlet_Sum operator+=(const Dirichlet_Sum& other){combine<false>(other); return *this;}
+  Dirichlet_Sum& operator+=(const Dirichlet_Sum& other){combine<false>(other); return *this;}
   Dirichlet_Sum operator+(const Dirichlet_Sum& other) const {
     Dirichlet_Sum ret(*this);
     ret.combine<false>(other);
     return ret;
   }
-  Dirichlet_Sum operator-=(const Dirichlet_Sum& other){combine<true>(other); return *this;}
+  Dirichlet_Sum& operator-=(const Dirichlet_Sum& other){combine<true>(other); return *this;}
   Dirichlet_Sum operator-(const Dirichlet_Sum& other) const {
     Dirichlet_Sum ret(*this);
     ret.combine<true>(other);
     return ret;
   }
-  Dirichlet_Sum operator*=(const T x){scale(x); return *this;}
+  Dirichlet_Sum& operator*=(const T x){scale(x); return *this;}
   Dirichlet_Sum operator*(const T x) const {
     Dirichlet_Sum ret(*this);
     ret.scale(x);
@@ -339,7 +339,7 @@ public:
     }
     return ret;
   }
-  Dirichlet_Sum operator*=(const Dirichlet_Sum& other){*this = *this*other; return *this;}
+  Dirichlet_Sum& operator*=(const Dirichlet_Sum& other){*this = *this*other; return *this;}
 
   Dirichlet_Sum operator/(const Dirichlet_Sum& other) const {
     assert(other.al[0] != 0);
@@ -382,7 +382,7 @@ public:
     }
     return ret;
   }
-  Dirichlet_Sum operator/=(const Dirichlet_Sum& other){*this = *this/other; return *this;}
+  Dirichlet_Sum& operator/=(const Dirichlet_Sum& other){*this = *this/other; return *this;}
 
   Dirichlet_Sum pow(long long k){
     assert(k >= 0);

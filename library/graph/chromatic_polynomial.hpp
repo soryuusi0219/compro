@@ -29,12 +29,14 @@ FormalPowerSeries<T> chromatic_polynomial(const vector<vector<INT>>& G){
   e[0] = 1;
   const auto partitions = internal::set_partition_projection(F,e,n);
   FormalPowerSeries<T> answer(n+1), falling{T(1)};
+  T offset = 0;
   for(int i = 0; i <= n; ++i){
     for(int j = 0; j <= i; ++j) answer[j] += partitions[i]*falling[j];
     if(i == n) break;
     falling.push_back(T(0));
-    for(int j = i+1; j > 0; --j) falling[j] = falling[j-1]-T(i)*falling[j];
-    falling[0] *= -T(i);
+    for(int j = i+1; j > 0; --j) falling[j] = falling[j-1]-offset*falling[j];
+    falling[0] *= -offset;
+    offset += T(1);
   }
   return answer;
 }

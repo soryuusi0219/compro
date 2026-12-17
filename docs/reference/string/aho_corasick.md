@@ -17,7 +17,7 @@
 主要な宣言（補助型・補助関数を含む抜粋）:
 
 ```cpp
-template<class C = char, C MIN_CHARCTER = 'a', C MAX_CHARCTER = 'z'>
+template<class C = char, C MIN_CHARACTER = 'a', C MAX_CHARACTER = 'z'>
 struct AhoCorasick;
 AhoCorasick();
 AhoCorasick(int N);

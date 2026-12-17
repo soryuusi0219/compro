@@ -16,6 +16,11 @@ int main() {
   assert(soryuusi::nCk<mint>(3,4) == mint(0));
 
   using FPS = soryuusi::FPS<mint>;
+  FPS chained{1};
+  (chained += FPS{2}) += FPS{4};
+  assert(chained == FPS{7});
+  (chained *= FPS{2}) /= FPS{2};
+  assert(chained == FPS{7});
   FPS f{1,2,3,4};
   FPS inverse = f.inv(4);
   FPS product = f*inverse;

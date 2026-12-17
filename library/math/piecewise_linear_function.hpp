@@ -44,11 +44,11 @@ struct PiecewiseLinearFunction {
   }
 
   //min f + ax
-  T get_min_with_linear(T a, bool has_jmp = false) const {
+  T get_min_with_linear(T a, bool has_jmp = true) const {
     T cur_y = init_y + a * start_x;
     T min_y = cur_y;
     for(auto& seg : segments) {
-      if(has_jmp) min_y = min(min_y, cur_y + (seg.slope + a) * (seg.length - 1));
+      if(has_jmp && T(0) < seg.jump) min_y = min(min_y, cur_y + (seg.slope + a) * (seg.length - 1));
       cur_y += (seg.slope + a) * seg.length + seg.jump;
       min_y = min(min_y, cur_y);
     }

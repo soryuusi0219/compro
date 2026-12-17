@@ -55,7 +55,7 @@ struct Wavelet_BIT{
     }
 
     T get(int i) const {
-      T res = 0;
+      std::conditional_t<std::is_same_v<T,bool>,unsigned,T> res = 0;
       for(int k = B-1; k >= 0; k--){
         res <<= 1;
         int i0 = data[k].rank0(i);
@@ -66,10 +66,8 @@ struct Wavelet_BIT{
     }
 
     int rank(int l, int r, T x) const {
-      if constexpr(std::is_signed_v<T>) if(x < 0) return 0;
-      if constexpr(std::is_integral_v<T> && B < std::numeric_limits<T>::digits) {
-        if(x >> B) return 0;
-      }
+      if(internal::wavelet_negative(x)) return 0;
+      if(internal::wavelet_above_width<B>(x)) return 0;
       for(int k = B-1; k >= 0 && l < r; k--){
         int l0 = data[k].rank0(l), r0 = data[k].rank0(r);
         if((x >> k) & 1) l += z[k] - l0, r += z[k] - r0;
@@ -79,10 +77,8 @@ struct Wavelet_BIT{
     }
 
     S sum_with_val(int l, int r, T x) const {
-      if constexpr(std::is_signed_v<T>) if(x < 0) return S(0);
-      if constexpr(std::is_integral_v<T> && B < std::numeric_limits<T>::digits) {
-        if(x >> B) return S(0);
-      }
+      if(internal::wavelet_negative(x)) return S(0);
+      if(internal::wavelet_above_width<B>(x)) return S(0);
       for(int k = B-1; k >= 0 && l < r; k--){
         int l0 = data[k].rank0(l), r0 = data[k].rank0(r);
         if((x >> k) & 1) l += z[k] - l0, r += z[k] - r0;
@@ -92,7 +88,7 @@ struct Wavelet_BIT{
     }
 
     T range_kth(int l, int r, int x) const {
-      T res = 0;
+      std::conditional_t<std::is_same_v<T,bool>,unsigned,T> res = 0;
       for(int k = B-1; k >= 0; k--){
         res <<= 1;
         int l0 = data[k].rank0(l), r0 = data[k].rank0(r);
@@ -103,11 +99,9 @@ struct Wavelet_BIT{
     }
 
     int count_lt(int l, int r, T x) const {
-      if constexpr(std::is_integral_v<T>) {
+      if constexpr(std::numeric_limits<T>::is_integer) {
         if(x <= 0) return 0;
-        if constexpr(B < std::numeric_limits<T>::digits) {
-          if(x >> B) return r-l;
-        }
+        if(internal::wavelet_above_width<B>(x)) return r-l;
       }
       int res = 0;
       for(int k = B-1; k >= 0 && l < r; k--){
@@ -119,16 +113,14 @@ struct Wavelet_BIT{
     }
 
     S sum_lt(int l, int r, T x) const {
-      if constexpr(std::is_integral_v<T>) {
+      if constexpr(std::numeric_limits<T>::is_integer) {
         if(x <= 0) return S(0);
-        if constexpr(B < std::numeric_limits<T>::digits) {
-          if(x >> B) {
-            int l0 = data[B-1].rank0(l), r0 = data[B-1].rank0(r);
-            const auto& tree = fw[aggregate[B-1]];
-            S total = tree.sum(l0,r0);
-            total += tree.sum(z[B-1]+l-l0,z[B-1]+r-r0);
-            return total;
-          }
+        if(internal::wavelet_above_width<B>(x)) {
+          int l0 = data[B-1].rank0(l), r0 = data[B-1].rank0(r);
+          const auto& tree = fw[aggregate[B-1]];
+          S total = tree.sum(l0,r0);
+          total += tree.sum(z[B-1]+l-l0,z[B-1]+r-r0);
+          return total;
         }
       }
       S res = 0;

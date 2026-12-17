@@ -26,7 +26,7 @@ struct Wavelet{
     }
 
     T get(int i) const {
-      T res = 0;
+      std::conditional_t<std::is_same_v<T,bool>,unsigned,T> res = 0;
       for(int k = B-1; k >= 0; k--){
         res <<= 1;
         int i0 = data[k].rank0(i);
@@ -37,10 +37,8 @@ struct Wavelet{
     }
 
     int rank(int l, int r, T x) const {
-      if constexpr(std::is_signed_v<T>) if(x < 0) return 0;
-      if constexpr(std::is_integral_v<T> && B < std::numeric_limits<T>::digits) {
-        if(x >> B) return 0;
-      }
+      if(internal::wavelet_negative(x)) return 0;
+      if(internal::wavelet_above_width<B>(x)) return 0;
       for(int k = B-1; k >= 0 && l < r; k--){
         int l0 = data[k].rank0(l), r0 = data[k].rank0(r);
         if((x >> k) & 1) l += z[k] - l0, r += z[k] - r0;
@@ -50,7 +48,7 @@ struct Wavelet{
     }
 
     T range_kth(int l, int r, int x) const {
-      T res = 0;
+      std::conditional_t<std::is_same_v<T,bool>,unsigned,T> res = 0;
       for(int k = B-1; k >= 0; k--){
         res <<= 1;
         int l0 = data[k].rank0(l), r0 = data[k].rank0(r);
@@ -61,11 +59,9 @@ struct Wavelet{
     }
 
     int count_lt(int l, int r, T x) const {
-      if constexpr(std::is_integral_v<T>) {
+      if constexpr(std::numeric_limits<T>::is_integer) {
         if(x <= 0) return 0;
-        if constexpr(B < std::numeric_limits<T>::digits) {
-          if(x >> B) return r-l;
-        }
+        if(internal::wavelet_above_width<B>(x)) return r-l;
       }
       int res = 0;
       for(int k = B-1; k >= 0 && l < r; k--){

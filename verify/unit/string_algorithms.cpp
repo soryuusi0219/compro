@@ -36,6 +36,8 @@ void test_prefixes_and_palindromes(const Sequence& s){
 }
 
 void test_lyndon(){
+  const std::vector<unsigned char> bytes{0x61,0xff};
+  assert((soryuusi::LyndonFactorization(bytes) == std::vector<int>{0,2}));
   for(int n = 0; n <= 9; ++n){
     for(int mask = 0; mask < (1<<n); ++mask){
       std::string s(n,'a');

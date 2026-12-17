@@ -4,7 +4,7 @@
 
 ## 機能・前提条件
 
-一方が凸列のmin-plus畳み込みをmonotone minimaで計算する。同名のSMAWK版と同時includeを避ける。
+一方が凸列の min-plus 畳み込みを monotone minima で計算する。SMAWK 版と同時に include できる。
 
 片方が空なら空列を返す。有効な候補和は `T` に収まること。比較関数を反転する場合は、順序に対応する凸性・凹性も反転する。
 
@@ -20,7 +20,7 @@
 
 ```cpp
 template<class T, class Compare = less<T>>
-vector<T> min_plus_convolution_conv_arb(const vector<T> a, const vector<T> b, const Compare &comp = Compare(), T INF = numeric_limits<T>::max());
+vector<T> min_plus_convolution_conv_arb_monotone_minima(const vector<T> a, const vector<T> b, const Compare &comp = Compare(), T INF = numeric_limits<T>::max());
 ```
 
 ## 計算量

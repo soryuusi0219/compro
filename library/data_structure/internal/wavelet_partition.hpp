@@ -2,6 +2,7 @@
 #pragma once
 #include <algorithm>
 #include <cstdint>
+#include <limits>
 #include <type_traits>
 #include <vector>
 
@@ -9,6 +10,18 @@
 #include "../static_bit_vector.hpp"
 
 namespace soryuusi::internal {
+
+template<class T>
+constexpr bool wavelet_negative(T x) {
+  if constexpr (std::numeric_limits<T>::is_integer && std::numeric_limits<T>::is_signed) return x < 0;
+  else return false;
+}
+
+template<int B, class T>
+constexpr bool wavelet_above_width(T x) {
+  if constexpr (std::numeric_limits<T>::is_integer && B < std::numeric_limits<T>::digits) return (x >> B) != 0;
+  else return false;
+}
 
 template<class T>
 class WaveletPartition {

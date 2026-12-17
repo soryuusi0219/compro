@@ -5,7 +5,7 @@
 int main() {
   int n, q;
   soryuusi::cin >> n >> q;
-  soryuusi::SimpleEularTour tree(n);
+  soryuusi::SimpleEulerTour tree(n);
   for(int v = 1; v < n; ++v) {
     int parent;
     soryuusi::cin >> parent;
