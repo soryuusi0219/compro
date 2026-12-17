@@ -13,7 +13,7 @@ namespace soryuusi {
 using namespace std;
 
 template<class T>
-vector<T> BinomialCoefficientPrfixSum(const vector<pair<int,int>>& v){
+vector<T> BinomialCoefficientPrefixSum(const vector<pair<int,int>>& v){
   if(v.empty()) return {};
   vector<T> res(v.size());
   int n = 0;

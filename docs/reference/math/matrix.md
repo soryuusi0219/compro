@@ -6,7 +6,7 @@
 
 体（主にmodint）の密行列。整数の行列式と浮動小数点の部分pivotにも対応する。
 
-整数行列の Bareiss 法は途中の積と差も内部型（`int` では `long long`、`long long` では符号付き128 bit）に収まること。行が空の場合、幅は0として扱う。
+符号付き整数行列の行列式は Bareiss 法で求める。GCC などの `__int128_t` にも対応する。途中の積と差は内部型（`int` では `long long`、64 bit 以上では符号付き128 bit）に収まること。行が空の場合、幅は0として扱う。
 
 ## インターフェース
 
@@ -14,7 +14,7 @@
 #include "library/math/matrix.hpp"
 ```
 
-主要な宣言（補助型・補助関数を含む抜粋）:
+以下は公開 API の宣言の抜粋です。実行できるコードは利用例にあります。
 
 ```cpp
 template<typename T>
@@ -23,14 +23,6 @@ static bool is_zero(const T& value, const T& = T(1));
 template<floating_point T>
 struct matrix_traits<T>;
 static bool is_zero(T value, T scale = T(1));
-template<typename T>
-template<typename T>
-template<typename T>
-bool matrix_is_zero(const T& value, const T& scale = T(1));
-template<typename T>
-int matrix_pivot(const vector<vector<T>>& a, int row, int column);
-template<signed_integral T>
-T matrix_integer_determinant(const vector<vector<T>>& a, int n);
 template<typename T>
 struct MatrixEliminationResult;
 template<typename T>
@@ -51,9 +43,9 @@ void hwresize(int h,int w);
 static Matrix I(int n);
 Matrix& operator+=(const Matrix& other);
 Matrix& operator-=(const Matrix& other);
-Matrix& operator*=(const T& k);
-Matrix& operator/=(const T& k) requires requires(T a);
-Matrix& operator%=(const T& k) requires requires(T a);
+Matrix& operator*=(T k);
+Matrix& operator/=(T k) requires requires(T a) {a /= a;};
+Matrix& operator%=(T k) requires requires(T a) {a %= a;};
 Matrix operator+(const Matrix& other) const;
 Matrix operator-(const Matrix& other) const;
 Matrix operator*(const T& k) const;
@@ -64,7 +56,7 @@ Matrix operator-() const;
 bool operator==(const Matrix& other) const;
 bool operator!=(const Matrix& other) const;
 Matrix operator*(const Matrix& other) const;
-Matrix operator*=(const Matrix& other);
+Matrix& operator*=(const Matrix& other);
 vector<T> operator*(const vector<T>& values) const;
 friend vector<T> operator*(const vector<T>& values, const Matrix& matrix);
 Matrix pow(long long k) const;
@@ -86,9 +78,6 @@ struct MatrixLU;
 T det() const;
 optional<vector<T>> try_solve(const vector<T>& b) const;
 vector<T> solve(const vector<T>& b) const;
-template<typename T>
-template<typename T>
-template<typename T>
 ```
 
 ## 計算量
@@ -198,6 +187,17 @@ LU分解
 標準ライブラリのみ。
 
 ## Verify・利用例
+
+```cpp
+#include "library/math/matrix.hpp"
+#include "library/math/modint.hpp"
+
+int main() {
+  using Mint = soryuusi::modint998244353;
+  soryuusi::Matrix<Mint> a{{1, 2}, {3, 4}};
+  return a.det() == Mint(-2) ? 0 : 1;
+}
+```
 
 - [`library_checker/adjugate_matrix_matrix`](../../../verify/library_checker/linear_algebra/adjugate_matrix_matrix.cpp)
 - [`library_checker/inverse_matrix_matrix`](../../../verify/library_checker/linear_algebra/inverse_matrix_matrix.cpp)

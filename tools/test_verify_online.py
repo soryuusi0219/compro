@@ -12,6 +12,38 @@ from unittest.mock import patch, Mock
 import verify_online
 
 
+class CaseDownloadTest(unittest.TestCase):
+    def setUp(self):
+        requests = ModuleType('requests')
+        requests.exceptions = ModuleType('requests.exceptions')
+        self.connection_error = type('ConnectionError', (Exception,), {})
+        requests.exceptions.ConnectionError = self.connection_error
+        requests.exceptions.Timeout = type('Timeout', (Exception,), {})
+        requests.exceptions.HTTPError = type('HTTPError', (Exception,), {})
+        modules = patch.dict(sys.modules, {'requests': requests, 'requests.exceptions': requests.exceptions})
+        sleeping = patch.object(verify_online.time, 'sleep')
+        modules.start()
+        self.addCleanup(modules.stop)
+        self.sleep = sleeping.start()
+        self.addCleanup(sleeping.stop)
+
+    def test_retries_then_returns_all_cases(self):
+        cases = [object()]
+        problem = Mock()
+        problem.download_system_cases.side_effect = [self.connection_error('refused'), cases]
+        with self.assertLogs(level='WARNING'):
+            self.assertIs(verify_online.download_cases(problem, 'aoj', retry_network=True), cases)
+        self.assertEqual(problem.download_system_cases.call_count, 2)
+        self.sleep.assert_called_once_with(1)
+
+    def test_persistent_unavailability_is_a_download_error(self):
+        problem = Mock()
+        problem.download_system_cases.side_effect = self.connection_error('refused')
+        with self.assertLogs(level='WARNING'), self.assertRaisesRegex(verify_online.CaseDownloadError, 'refused'):
+            verify_online.download_cases(problem, 'aoj', retry_network=True)
+        self.assertEqual(problem.download_system_cases.call_count, 3)
+
+
 class StackLimitTest(unittest.TestCase):
     @unittest.skipUnless(os.name == 'posix', 'POSIX stack limits')
     def test_soft_limit_is_raised_to_existing_hard_limit(self):

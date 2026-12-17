@@ -18,7 +18,7 @@
 
 ```cpp
 template<class T>
-vector<T> BinomialCoefficientPrfixSum(const vector<pair<int,int>>& v);
+vector<T> BinomialCoefficientPrefixSum(const vector<pair<int,int>>& v);
 ```
 
 ## 計算量

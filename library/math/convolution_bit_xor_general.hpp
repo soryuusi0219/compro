@@ -42,7 +42,8 @@ vector<T> convolution_bitxor_general(vector<T> a, vector<T> b){
     T* pA = A.data() + i * step;
     T* pB = B.data() + i * step;
     T* pC = C.data() + i * stepC;
-    for(int l1 = 0; l1 <= k; ++l1) for(int l2 = 0; l2 <= k; ++l2) pC[l1 + l2] += pA[l1] * pB[l2];
+    const int pop = soryuusi::popcount(static_cast<unsigned>(i));
+    for(int l1 = 0; l1 <= pop; ++l1) for(int l2 = 0; l2 <= pop; ++l2) pC[l1 + l2] += pA[l1] * pB[l2];
   }
 
 
@@ -52,11 +53,16 @@ vector<T> convolution_bitxor_general(vector<T> a, vector<T> b){
     for(int l = 0; l < stepC; ++l) pC_j[l] -= pC_j_i[l];
   }
 
-  T tmp = 1;
   for(int i = 0; i < K; ++i) {
-    int pop = soryuusi::popcount(static_cast<unsigned>(i));
-    tmp = 1;
-    for(int j = pop; j < stepC; ++j, tmp += tmp) c[i] += C[i * stepC + j] * tmp;
+    const int pop = soryuusi::popcount(static_cast<unsigned>(i));
+    // For this union the degree is in [pop,2*pop]. Horner evaluation
+    // needs no leading powers of two that might overflow on zero input.
+    T value = C[i*stepC+2*pop];
+    for(int j = 2*pop-1; j >= pop; --j) {
+      value += value;
+      value += C[i*stepC+j];
+    }
+    c[i] = value;
   }
   for(int i = K>>1; i; i>>=1) for(int j = i; j < K; (++j)|=i) c[j&~i] += c[j];
   return c;

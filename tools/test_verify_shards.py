@@ -28,6 +28,15 @@ class VerifyShardsTest(unittest.TestCase):
         self.assertIn(target['name'], groups[shard])
         self.assertIn(variant['name'], groups[shard])
 
+    def test_aoj_has_dedicated_shards(self):
+        first = {'name': 'aoj/rmq', 'kind': 'online', 'problem': 'aizu/DSL_2_A'}
+        second = dict(first, name='aoj/rmq_alt')
+        local = {'name': 'unit/rmq', 'kind': 'unit'}
+        groups = shard_matrix([first, second, local])['include']
+        self.assertEqual(len(groups), 2)
+        self.assertEqual(groups[0]['targets'], [local['name']])
+        self.assertEqual(groups[1]['targets'], [first['name'], second['name']])
+
     def test_empty_plan_emits_no_jobs(self):
         script = Path(__file__).with_name('verify_shards.py')
         output = subprocess.check_output([sys.executable, script], input='\n', text=True)

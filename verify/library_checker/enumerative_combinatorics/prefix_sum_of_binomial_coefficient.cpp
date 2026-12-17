@@ -11,5 +11,5 @@ int main(){
   soryuusi::cin >> t;
   std::vector<std::pair<int,int>> queries(t);
   for(auto& [n,k] : queries) soryuusi::cin >> n >> k;
-  for(Mint x : soryuusi::BinomialCoefficientPrfixSum<Mint>(queries)) soryuusi::cout << x.val() << '\n';
+  for(Mint x : soryuusi::BinomialCoefficientPrefixSum<Mint>(queries)) soryuusi::cout << x.val() << '\n';
 }

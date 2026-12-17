@@ -27,38 +27,38 @@ struct FPS : vector<Mint>{
   using vm::size;
   FPS(const vm& v){resize(v.size());for(size_t i = 0; i < v.size(); ++i) (*this)[i] = v[i];}
   FPS(const vll& v){resize(v.size());for(size_t i = 0; i < v.size(); ++i) (*this)[i] = v[i];}
-  FPS operator+=(const FPS& x){
+  FPS& operator+=(const FPS& x){
     if(x.size() > size()) resize(x.size());
     for(size_t i = 0; i < x.size(); ++i) (*this)[i]+=x[i];
     return *this;
   }
-  FPS operator-=(const FPS& x){
+  FPS& operator-=(const FPS& x){
     if(x.size() > size()) resize(x.size());
     for(size_t i = 0; i < x.size(); ++i) (*this)[i]-=x[i];
     return *this;
   }
-  FPS operator*=(mint m){
+  FPS& operator*=(mint m){
     for(size_t i = 0; i < size(); ++i) (*this)[i] *= m;
     return *this;
   }
-  FPS operator/=(const mint& m){
+  FPS& operator/=(const mint& m){
     mint mi = m.inv(); 
     for(size_t i = 0; i < size(); ++i) (*this)[i] *= mi;
     return *this;
   }
-  FPS operator+(const FPS& x) const {return FPS(*this)+=x;}
-  FPS operator-(const FPS& x) const {return FPS(*this)-=x;}
+  FPS operator+(const FPS& x) const {FPS result(*this); result += x; return result;}
+  FPS operator-(const FPS& x) const {FPS result(*this); result -= x; return result;}
   FPS operator-() const {return (*this)*mint(-1);}
-  FPS operator*(mint m) const {return FPS(*this)*=m;}
-  FPS operator/(mint m) const {return FPS(*this)/=m;}
+  FPS operator*(mint m) const {FPS result(*this); result *= m; return result;}
+  FPS operator/(mint m) const {FPS result(*this); result /= m; return result;}
   FPS operator*(const FPS& x) const {return convolution(*this, x);}
   FPS operator/(const FPS& x) const {
     FPS ret = (*this) * x.inv(size());
     ret.resize(size());
     return ret;
   }
-  FPS operator*=(const FPS& x){return *this = (*this * x);}
-  FPS operator/=(const FPS& other){return *this = (*this) / other;}
+  FPS& operator*=(const FPS& x){return *this = (*this * x);}
+  FPS& operator/=(const FPS& other){return *this = (*this) / other;}
 
   FPS pre(ll k) const {return FPS(begin(), begin() + min((ll)size(), k));}
   

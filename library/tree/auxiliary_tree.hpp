@@ -11,9 +11,9 @@ namespace soryuusi {
 
 using namespace std;
 
-struct Auxiliary_Tree : SimpleEularTour{
+struct Auxiliary_Tree : SimpleEulerTour{
   int root;
-  Auxiliary_Tree(int n, int r = 0) : SimpleEularTour(n), root(r) {}
+  Auxiliary_Tree(int n, int r = 0) : SimpleEulerTour(n), root(r) {}
   void set_up(){build(root);}
   int up(int v, int k){
     int d = get_depth(v);

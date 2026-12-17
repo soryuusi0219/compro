@@ -30,7 +30,7 @@ struct matrix_traits<T> {
 namespace internal {
 
 template<typename T>
-concept matrix_field = !integral<T> && requires(T a, T b) {
+concept matrix_field = !numeric_limits<T>::is_integer && requires(T a, T b) {
   T(0);
   T(1);
   { a == b } -> convertible_to<bool>;
@@ -55,14 +55,17 @@ bool matrix_is_zero(const T& value, const T& scale = T(1)) {
   return matrix_traits<T>::is_zero(value,scale);
 }
 
-template<typename T>
+template<bool Exact = false, typename T>
 int matrix_pivot(const vector<vector<T>>& a, int row, int column) {
   if constexpr(floating_point<T>) {
     int pivot = -1;
     for(int i = row; i < (int)a.size(); ++i) {
       if(pivot == -1 || abs(a[pivot][column]) < abs(a[i][column])) pivot = i;
     }
-    if(pivot == -1 || matrix_is_zero(a[pivot][column],a[pivot][column])) return -1;
+    if(pivot == -1) return -1;
+    if constexpr (Exact) {
+      if(a[pivot][column] == T(0)) return -1;
+    } else if(matrix_is_zero(a[pivot][column],a[pivot][column])) return -1;
     return pivot;
   } else {
     for(int i = row; i < (int)a.size(); ++i) {
@@ -72,7 +75,7 @@ int matrix_pivot(const vector<vector<T>>& a, int row, int column) {
   }
 }
 
-template<signed_integral T>
+template<class T> requires (numeric_limits<T>::is_integer && numeric_limits<T>::is_signed)
 T matrix_integer_determinant(const vector<vector<T>>& a, int n) {
   if(n == 0) return T(1);
   using W = conditional_t<(sizeof(T) < sizeof(long long)),long long,__int128_t>;
@@ -208,7 +211,7 @@ struct Matrix : vector<vector<T>>{
     }
     return ret;
   }
-  Matrix operator*=(const Matrix& other){
+  Matrix& operator*=(const Matrix& other){
     assert(width() == other.height());
     assert(other.width() == other.height());
     return *this = *this*other;
@@ -325,7 +328,7 @@ struct Matrix : vector<vector<T>>{
   T det(int n = -1) const {
     assert(-1 <= n && n <= min(height(),width()));
     if(n == -1) n = min(height(),width());
-    if constexpr(signed_integral<T>) {
+    if constexpr(numeric_limits<T>::is_integer && numeric_limits<T>::is_signed) {
       return internal::matrix_integer_determinant(*this,n);
     } else {
       static_assert(internal::matrix_field<T>, "Matrix::det requires a field-like or signed integral scalar type");
@@ -437,7 +440,7 @@ struct MatrixLU {
 
   T det() const {
     if(!invertible) return T(0);
-    T result = swap_count&1 ? T(-1) : T(1);
+    T result = swap_count&1 ? -T(1) : T(1);
     for(int i = 0; i < matrix.height(); ++i) result *= matrix[i][i];
     return result;
   }

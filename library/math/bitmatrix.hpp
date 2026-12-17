@@ -4,6 +4,7 @@
 #include <cassert>
 #include <cstdint>
 #include <initializer_list>
+#include <limits>
 #include <optional>
 #include <span>
 #include <string>
@@ -86,7 +87,7 @@ struct BitMatrix {
   static bool to_bit(const T& value) {
     if constexpr(requires {value.val();}) return value.val()&1;
     else if constexpr(requires {value.x;}) return value.x&1;
-    else if constexpr (std::is_integral_v<T>) return (value&1) != 0;
+    else if constexpr (std::numeric_limits<T>::is_integer) return (value&1) != 0;
     else return bool(value);
   }
 
@@ -590,10 +591,15 @@ inline BitMatrixLU BitMatrix::lu_decompose() const {
       swap(result.permutation[pivot],result.permutation[column]);
       ++result.swap_count;
     }
+    // Earlier columns and the pivot bit store L and must survive the row XOR.
+    const int first = (column+1)/block_bits, count = blocks();
+    if(first == count) continue;
+    const block_type mask = ~block_type(0)<<((column+1)%block_bits);
+    const block_type* source = result.matrix.row_data(column);
     for(int row = column+1; row < n; ++row) if(result.matrix.get(row,column)) {
-      for(int j = column+1; j < n; ++j) {
-        if(result.matrix.get(column,j)) result.matrix.flip(row,j);
-      }
+      block_type* destination = result.matrix.row_data(row);
+      destination[first] ^= source[first]&mask;
+      for(int block = first+1; block < count; ++block) destination[block] ^= source[block];
     }
   }
   return result;

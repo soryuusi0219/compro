@@ -427,9 +427,16 @@ public:
   void concat(SortableSequence&& other){
     assert(this != &other && arena);
     if(!other.root) return;
-    Node* tail = arena == other.arena ? other.root : copy_from(other,true);
-    root = arena->blocks.engine.join(root,tail);
-    other.root = nullptr;
+    if(arena == other.arena){
+      root = arena->blocks.engine.join(root,other.root);
+      other.root = nullptr;
+      return;
+    }
+    root = arena->blocks.engine.join(root,copy_from(other,true));
+    Outer::visit_in_order(std::exchange(other.root,nullptr),[&](Node* p){
+      other.arena->entries.release_tree(p->inner);
+      other.arena->blocks.release(p);
+    });
   }
   [[nodiscard]] SortableSequence clone(){
     SortableSequence copy(arena);

@@ -50,14 +50,14 @@ vector<pair<int,int>> build_euler_tour(static_graph<>& graph, int root, vector<i
 
 }  // namespace internal
 
-struct SimpleEularTour{
+struct SimpleEulerTour{
   static constexpr int inf = internal::euler_depth_inf().first;
   using StaticRMQ = soryuusi::StaticRMQ<pair<int,int>,false,64,internal::euler_depth_inf>;
   int N = 0;
   static_graph<> G;
   vector<int> invertex, outvertex, tourid;
   StaticRMQ depth;
-  SimpleEularTour(int n) : N(n), G(N,2*N-2) {
+  SimpleEulerTour(int n) : N(n), G(N,2*N-2) {
     invertex.resize(N);
     outvertex.resize(N);
     tourid.resize(2*N-1);

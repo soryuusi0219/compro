@@ -15,7 +15,7 @@
 主要な宣言（補助型・補助関数を含む抜粋）:
 
 ```cpp
-template<class C, C MIN_CHARCTER = 'a', C MAX_CHARCTER = 'z'>
+template<class C, C MIN_CHARACTER = 'a', C MAX_CHARACTER = 'z'>
 struct Trie;
 using VC = conditional_t<is_same_v<C, char>, string, vector<C>>;
 struct Node;

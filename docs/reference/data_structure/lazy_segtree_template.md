@@ -8,6 +8,8 @@
 
 個数を持たない Min/Max テンプレートでは、初期値と作用後の有効値に空区間の番兵 `INF` / `LOWEST` を使わない。たとえば既定番兵が0の符号なし `LazySegtreeAddMax` で値0を更新する用途では `LazySegtreeAddMaxCount` が使える。
 
+和を計算するテンプレートでは、長さ `len` との積が係数を `len` 回足した値に一致する重み型を使う。整数からの変換でビット列を係数として解釈する `GF2<D>` などの型では、この条件を確認する。
+
 ## インターフェース
 
 ```cpp
@@ -258,10 +260,11 @@ FlipInversion の Count は最大 n*(n-1)/2 を保持できる必要がありま
     inv.flip(0,2);
     // inv.prod(0,3).inversion == 0
 
-全種類のランダム比較テスト:
+各テンプレートの更新と集約を配列の直接計算と照合するテスト。
 
-    g++ -std=c++20 -O2 -Wall -Wextra -I. verify/unit/lazy_segtree_template.cpp -o /tmp/lazy_segtree_template_test
-    /tmp/lazy_segtree_template_test
+```sh
+make verify TARGETS=unit/linear_segment_trees
+```
 
 ## 依存関係
 
@@ -269,6 +272,7 @@ FlipInversion の Count は最大 n*(n-1)/2 を保持できる必要がありま
 
 ## Verify・利用例
 
+- [`unit/linear_segment_trees`](../../../verify/unit/linear_segment_trees.cpp)
 - [`library_checker/range_add_range_min_lazy_segtree_template`](../../../verify/library_checker/data_structure/range_add_range_min_lazy_segtree_template.cpp)
 - [`library_checker/range_affine_point_get`](../../../verify/library_checker/data_structure/range_affine_point_get.cpp)
 - [`library_checker/range_affine_range_sum_lazy_segtree_template`](../../../verify/library_checker/data_structure/range_affine_range_sum_lazy_segtree_template.cpp)

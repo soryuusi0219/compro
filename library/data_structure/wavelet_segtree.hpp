@@ -47,7 +47,7 @@ struct Wavelet_Segtree{
     }
 
     pair<T,U> get(int i){
-      T res = 0;
+      std::conditional_t<std::is_same_v<T,bool>,unsigned,T> res = 0;
       for(int k = B-1; k >= 0; --k){
         res <<= 1;
         int i0 = data[k].rank0(i);
@@ -68,10 +68,8 @@ struct Wavelet_Segtree{
     }
 
     int rank(int l, int r, T x) const {
-      if constexpr(std::is_signed_v<T>) if(x < 0) return 0;
-      if constexpr(std::is_integral_v<T> && B < std::numeric_limits<T>::digits) {
-        if(x >> B) return 0;
-      }
+      if(internal::wavelet_negative(x)) return 0;
+      if(internal::wavelet_above_width<B>(x)) return 0;
       for(int k = B-1; k >= 0 && l < r; --k){
         int l0 = data[k].rank0(l), r0 = data[k].rank0(r);
         if((x >> k) & 1) l += z[k] - l0, r += z[k] - r0;
@@ -81,10 +79,8 @@ struct Wavelet_Segtree{
     }
 
     U prod_with_val(int l, int r, T x) const {
-      if constexpr(std::is_signed_v<T>) if(x < 0) return e();
-      if constexpr(std::is_integral_v<T> && B < std::numeric_limits<T>::digits) {
-        if(x >> B) return e();
-      }
+      if(internal::wavelet_negative(x)) return e();
+      if(internal::wavelet_above_width<B>(x)) return e();
       for(int k = B-1; k >= 0 && l < r; --k){
         int l0 = data[k].rank0(l), r0 = data[k].rank0(r);
         if((x >> k) & 1) l += z[k] - l0, r += z[k] - r0;
@@ -94,7 +90,7 @@ struct Wavelet_Segtree{
     }
 
     T range_kth(int l, int r, int x) const {
-      T res = 0;
+      std::conditional_t<std::is_same_v<T,bool>,unsigned,T> res = 0;
       for(int k = B-1; k >= 0; --k){
         res <<= 1;
         int l0 = data[k].rank0(l), r0 = data[k].rank0(r);
@@ -105,11 +101,9 @@ struct Wavelet_Segtree{
     }
 
     int count_lt(int l, int r, T x) const {
-      if constexpr(std::is_integral_v<T>) {
+      if constexpr(std::numeric_limits<T>::is_integer) {
         if(x <= 0) return 0;
-        if constexpr(B < std::numeric_limits<T>::digits) {
-          if(x >> B) return r-l;
-        }
+        if(internal::wavelet_above_width<B>(x)) return r-l;
       }
       int res = 0;
       for(int k = B-1; k >= 0 && l < r; --k){
@@ -121,11 +115,9 @@ struct Wavelet_Segtree{
     }
 
     U prod_lt(int l, int r, T x) const {
-      if constexpr(std::is_integral_v<T>) {
+      if constexpr(std::numeric_limits<T>::is_integer) {
         if(x <= 0) return e();
-        if constexpr(B < std::numeric_limits<T>::digits) {
-          if(x >> B) return prod_geq(l,r,0);
-        }
+        if(internal::wavelet_above_width<B>(x)) return prod_geq(l,r,0);
       }
       U res = e();
       for(int k = B-1; k >= 0; --k){
@@ -137,10 +129,8 @@ struct Wavelet_Segtree{
     }
 
     U prod_geq(int l, int r, T x) const {
-      if constexpr(std::is_signed_v<T>) if(x < 0) x = 0;
-      if constexpr(std::is_integral_v<T> && B < std::numeric_limits<T>::digits) {
-        if(x >> B) return e();
-      }
+      if(internal::wavelet_negative(x)) x = 0;
+      if(internal::wavelet_above_width<B>(x)) return e();
       U res = e();
       for(int k = B-1; k >= 0; --k){
         int l0 = data[k].rank0(l), r0 = data[k].rank0(r);
@@ -152,12 +142,10 @@ struct Wavelet_Segtree{
 
     int count_interval(int l, int r, T xl, T xu) const {return count_lt(l,r,xu) - count_lt(l,r,xl);}
     U prod_interval(int l, int r, T xl, T xu) const {
-      if constexpr(std::is_integral_v<T>) {
-        if constexpr(std::is_signed_v<T>) if(xl < 0) xl = 0;
+      if constexpr(std::numeric_limits<T>::is_integer) {
+        if(internal::wavelet_negative(xl)) xl = 0;
         if(xl >= xu) return e();
-        if constexpr(B < std::numeric_limits<T>::digits) {
-          if(xu >> B) return prod_geq(l,r,xl);
-        }
+        if(internal::wavelet_above_width<B>(xu)) return prod_geq(l,r,xl);
       } else if(xl == xu) return e();
       U res = e();
       int k = B-1;

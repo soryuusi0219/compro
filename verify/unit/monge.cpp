@@ -8,6 +8,7 @@
 #include <utility>
 #include <vector>
 
+#include "library/math/convolution_min_plus_convex_arbitrary_monotone_minima.hpp"
 #include "library/math/convolution_min_plus_convex_arbitrary_smawk.hpp"
 #include "library/math/convolution_min_plus_convex_convex.hpp"
 #include "library/math/convolution_min_plus_concave_arbitrary.hpp"
@@ -57,6 +58,7 @@ int main() {
       concave[i+j] = std::min(concave[i+j],-a[i]+b[j]);
     }
     assert(soryuusi::min_plus_convolution_conv_arb(a,b) == expected);
+    assert(soryuusi::min_plus_convolution_conv_arb_monotone_minima(a,b) == expected);
     for(int& x : a) x = -x;
     assert(soryuusi::min_plus_convolution_conc_arb(a,b) == concave);
   }

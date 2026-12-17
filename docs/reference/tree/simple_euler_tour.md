@@ -4,7 +4,9 @@
 
 ## 機能・前提条件
 
-Euler tourとRMQによるLCA・距離。型名は SimpleEularTour。無向木を登録しbuild(root)を呼ぶ。
+Euler tourとRMQによるLCA・距離。型名は SimpleEulerTour。無向木を登録しbuild(root)を呼ぶ。
+
+頂点番号と Euler tour 上の位置は0始まり。
 
 ## インターフェース
 
@@ -15,13 +17,13 @@ Euler tourとRMQによるLCA・距離。型名は SimpleEularTour。無向木を
 主要な宣言（補助型・補助関数を含む抜粋）:
 
 ```cpp
-struct SimpleEularTour;
+struct SimpleEulerTour;
 using StaticRMQ = soryuusi::StaticRMQ<pair<int,int>,false,64,internal::euler_depth_inf>;
 StaticRMQ();
 StaticRMQ(vector<pair<int,int>> v);
 pair<int,int> naive_prod(int l, int r) const;
 pair<int,int> prod(int l, int r) const;
-SimpleEularTour(int n);
+SimpleEulerTour(int n);
 void add_edge(int u, int v);
 void build(int root = 0);
 inline int get_depth(int u) const;

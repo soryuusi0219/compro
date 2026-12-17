@@ -77,7 +77,7 @@ public:
         path.push_back(v);
         total += cost;
         heap.pop();
-        heap.add_all(T{}-cost);
+        if(!heap.empty()) heap.add_all(T{}-cost);
         v = current(edges[id].from);
       }
       for(int w : path) seen[w] = true;

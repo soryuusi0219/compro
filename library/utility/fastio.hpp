@@ -89,7 +89,7 @@ class Instream {
 
     void skipSpace(){
       do {
-        while(pos < end && buf[pos] != '\0' && static_cast<unsigned char>(buf[pos]) <= ' ') ++pos;
+        while(pos < end && static_cast<unsigned char>(buf[pos]) <= ' ') ++pos;
         if(pos != end || eof) return;
         refill();
       }while(true);

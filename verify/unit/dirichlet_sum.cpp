@@ -129,6 +129,9 @@ int main() {
   using DS = soryuusi::Dirichlet_Sum<long long,0>;
   constexpr int n = 100;
   DS::init(n,10);
+  auto chain = DS::zeta();
+  (chain += DS::zeta()) += DS::zeta();
+  assert(chain.getN() == 3*n);
   const auto zeta = DS::zeta();
   const auto square = zeta*zeta;
   auto [lower,upper] = square.getAll();

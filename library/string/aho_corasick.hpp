@@ -11,10 +11,10 @@ namespace soryuusi {
 
 using namespace std;
 
-template<class C = char, C MIN_CHARCTER = 'a', C MAX_CHARCTER = 'z'>
+template<class C = char, C MIN_CHARACTER = 'a', C MAX_CHARACTER = 'z'>
 struct AhoCorasick{
   private:
-  static constexpr int ALPHA = MAX_CHARCTER - MIN_CHARCTER + 1;
+  static constexpr int ALPHA = MAX_CHARACTER - MIN_CHARACTER + 1;
     using VC = conditional_t<is_same_v<C, char>, string, vector<C>>;
     bool built = false;
     int addNode(int p){
@@ -39,7 +39,7 @@ struct AhoCorasick{
       assert(!built);
       int p = 0;
       for(C ch : s) {
-        int i = ch - MIN_CHARCTER;
+        int i = ch - MIN_CHARACTER;
         int child = next[p][i];
         if(!child){
           child = addNode(p);
@@ -85,13 +85,13 @@ struct AhoCorasick{
       return res;
     }
     int node(const VC& s, int p = 0){
-      for(C ch : s) p = next[p][ch - MIN_CHARCTER];
+      for(C ch : s) p = next[p][ch - MIN_CHARACTER];
       return p;
     }
     long long query(const VC& s, int p = 0){
       long long res = 0;
       for(C ch : s) {
-        p = next[p][ch - MIN_CHARCTER];
+        p = next[p][ch - MIN_CHARACTER];
         res += cnt[p];
       }
       return res;

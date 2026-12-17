@@ -1,6 +1,7 @@
 // https://github.com/soryuusi0219/compro/blob/main/library/data_structure/segtree_beats_templates.hpp
 #pragma once
 #include <algorithm>
+#include <cstdint>
 #include <limits>
 #include <optional>
 #include <type_traits>
@@ -12,8 +13,24 @@ namespace soryuusi {
 
 namespace internal {
 
+  // A composed action can shift an old child outside T before clamping it.
+  template<class T>
+  using beats_wide_value = std::conditional_t<std::numeric_limits<T>::is_integer && sizeof(T) < sizeof(std::int64_t),std::int64_t,std::conditional_t<std::numeric_limits<T>::is_integer && sizeof(T) == sizeof(std::int64_t),__int128_t,T>>;
+
+  template<class Sum>
+  using beats_wide_sum = std::conditional_t<std::numeric_limits<Sum>::is_integer && sizeof(Sum) <= sizeof(std::int64_t),__int128_t,Sum>;
+
+  template<class T>
+  T beats_bound(beats_wide_value<T> value){
+    using W = beats_wide_value<T>;
+    if constexpr (!std::is_same_v<W,T>) value = std::clamp(value,W(std::numeric_limits<T>::lowest()),W(std::numeric_limits<T>::max()));
+    return static_cast<T>(value);
+  }
+
   template<class T, class Sum>
   struct segtree_beats_chmin_chmax_add {
+    using W = beats_wide_value<T>;
+    using Acc = beats_wide_sum<Sum>;
     struct S {
       Sum sum = 0;
       int len = 0;
@@ -71,40 +88,46 @@ namespace internal {
     static constexpr S (*e)() = []()->S {return S();};
     static constexpr S (*mapping)(F,S) = [](F f, S x)->S {
       if(!x.len) return x;
-      x.sum += Sum(f.delta)*x.len;
-      x.mx1 += f.delta;
-      x.mn1 += f.delta;
-      if(x.mxc != x.len) x.mx2 += f.delta;
-      if(x.mnc != x.len) x.mn2 += f.delta;
-      if(f.lower && x.mn1 < *f.lower) {
-        T bound = *f.lower;
-        if(x.mx1 <= bound) return S(bound,x.len);
-        if(x.mn2 <= bound) { x.fail = true; return x; }
-        x.sum += (Sum(bound)-Sum(x.mn1))*x.mnc;
-        if(x.mx2 == x.mn1) x.mx2 = bound;
-        x.mn1 = bound;
+      W mx1 = W(x.mx1)+W(f.delta), mn1 = W(x.mn1)+W(f.delta);
+      W mx2 = x.mxc != x.len ? W(x.mx2)+W(f.delta) : W(x.mx2);
+      W mn2 = x.mnc != x.len ? W(x.mn2)+W(f.delta) : W(x.mn2);
+      Acc sum = Acc(x.sum)+Acc(f.delta)*x.len;
+      if(f.lower && mn1 < W(*f.lower)) {
+        const W bound = *f.lower;
+        if(mx1 <= bound) return S(*f.lower,x.len);
+        if(mn2 <= bound) { x.fail = true; return x; }
+        sum += (Acc(*f.lower)-Acc(x.mn1)-Acc(f.delta))*x.mnc;
+        if(mx2 == mn1) mx2 = bound;
+        mn1 = bound;
       }
-      if(f.upper && *f.upper < x.mx1) {
-        T bound = *f.upper;
-        if(bound <= x.mn1) return S(bound,x.len);
-        if(bound <= x.mx2) { x.fail = true; return x; }
-        x.sum += (Sum(bound)-Sum(x.mx1))*x.mxc;
-        if(x.mn2 == x.mx1) x.mn2 = bound;
-        x.mx1 = bound;
+      if(f.upper && W(*f.upper) < mx1) {
+        const W bound = *f.upper;
+        if(bound <= mn1) return S(*f.upper,x.len);
+        if(bound <= mx2) { x.fail = true; return x; }
+        sum += (Acc(*f.upper)-Acc(x.mx1)-Acc(f.delta))*x.mxc;
+        if(mn2 == mx1) mn2 = bound;
+        mx1 = bound;
       }
+      x.sum = static_cast<Sum>(sum);
+      x.mx1 = static_cast<T>(mx1);
+      x.mn1 = static_cast<T>(mn1);
+      x.mx2 = static_cast<T>(mx2);
+      x.mn2 = static_cast<T>(mn2);
       return x;
     };
     // composition(f,g) applies g first, then f.
     static constexpr F (*composition)(F,F) = [](F f, F g)->F {
-      auto transform = [&](T x)->T {
-        x += f.delta;
-        if(f.lower) x = std::max(x,*f.lower);
-        if(f.upper) x = std::min(x,*f.upper);
-        return x;
+      auto transform = [&](T value){
+        W x = W(value)+W(f.delta);
+        if(f.lower) x = std::max(x,W(*f.lower));
+        if(f.upper) x = std::min(x,W(*f.upper));
+        return beats_bound<T>(x);
       };
       g.delta += f.delta;
-      g.lower = g.lower ? std::optional<T>(transform(*g.lower)) : f.lower;
-      g.upper = g.upper ? std::optional<T>(transform(*g.upper)) : f.upper;
+      if(g.lower) g.lower = transform(*g.lower);
+      else g.lower = f.lower;
+      if(g.upper) g.upper = transform(*g.upper);
+      else g.upper = f.upper;
       return g;
     };
     static constexpr F (*id)() = []()->F {return F();};
@@ -113,6 +136,8 @@ namespace internal {
 
   template<class T, class Sum>
   struct segtree_beats_chmin_add {
+    using W = beats_wide_value<T>;
+    using Acc = beats_wide_sum<Sum>;
     struct S {
       Sum sum = 0;
       int len = 0;
@@ -155,23 +180,32 @@ namespace internal {
     static constexpr S (*e)() = []()->S {return S();};
     static constexpr S (*mapping)(F,S) = [](F f, S x)->S {
       if(!x.len) return x;
-      x.sum += Sum(f.delta)*x.len;
-      x.mx1 += f.delta;
-      x.mn1 += f.delta;
-      if(x.mxc != x.len) x.mx2 += f.delta;
-      if(f.upper && *f.upper < x.mx1) {
-        T bound = *f.upper;
-        if(bound <= x.mn1) return S(bound,x.len);
-        if(bound <= x.mx2) { x.fail = true; return x; }
-        x.sum += (Sum(bound)-Sum(x.mx1))*x.mxc;
-        x.mx1 = bound;
+      W mx1 = W(x.mx1)+W(f.delta), mn1 = W(x.mn1)+W(f.delta);
+      W mx2 = x.mxc != x.len ? W(x.mx2)+W(f.delta) : W(x.mx2);
+      Acc sum = Acc(x.sum)+Acc(f.delta)*x.len;
+      if(f.upper && W(*f.upper) < mx1) {
+        const W bound = *f.upper;
+        if(bound <= mn1) return S(*f.upper,x.len);
+        if(bound <= mx2) { x.fail = true; return x; }
+        sum += (Acc(*f.upper)-Acc(x.mx1)-Acc(f.delta))*x.mxc;
+        mx1 = bound;
       }
+      x.sum = static_cast<Sum>(sum);
+      x.mx1 = static_cast<T>(mx1);
+      x.mn1 = static_cast<T>(mn1);
+      x.mx2 = static_cast<T>(mx2);
       return x;
     };
+    // composition(f,g) applies g first, then f.
     static constexpr F (*composition)(F,F) = [](F f, F g)->F {
+      auto transform = [&](T value){
+        W x = W(value)+W(f.delta);
+        if(f.upper) x = std::min(x,W(*f.upper));
+        return beats_bound<T>(x);
+      };
       g.delta += f.delta;
-      if(g.upper) *g.upper += f.delta;
-      if(f.upper) g.upper = g.upper ? std::min(*g.upper,*f.upper) : *f.upper;
+      if(g.upper) g.upper = transform(*g.upper);
+      else g.upper = f.upper;
       return g;
     };
     static constexpr F (*id)() = []()->F {return F();};
@@ -180,6 +214,8 @@ namespace internal {
 
   template<class T, class Sum>
   struct segtree_beats_chmax_add {
+    using W = beats_wide_value<T>;
+    using Acc = beats_wide_sum<Sum>;
     struct S {
       Sum sum = 0;
       int len = 0;
@@ -222,23 +258,32 @@ namespace internal {
     static constexpr S (*e)() = []()->S {return S();};
     static constexpr S (*mapping)(F,S) = [](F f, S x)->S {
       if(!x.len) return x;
-      x.sum += Sum(f.delta)*x.len;
-      x.mx1 += f.delta;
-      x.mn1 += f.delta;
-      if(x.mnc != x.len) x.mn2 += f.delta;
-      if(f.lower && x.mn1 < *f.lower) {
-        T bound = *f.lower;
-        if(x.mx1 <= bound) return S(bound,x.len);
-        if(x.mn2 <= bound) { x.fail = true; return x; }
-        x.sum += (Sum(bound)-Sum(x.mn1))*x.mnc;
-        x.mn1 = bound;
+      W mx1 = W(x.mx1)+W(f.delta), mn1 = W(x.mn1)+W(f.delta);
+      W mn2 = x.mnc != x.len ? W(x.mn2)+W(f.delta) : W(x.mn2);
+      Acc sum = Acc(x.sum)+Acc(f.delta)*x.len;
+      if(f.lower && mn1 < W(*f.lower)) {
+        const W bound = *f.lower;
+        if(mx1 <= bound) return S(*f.lower,x.len);
+        if(mn2 <= bound) { x.fail = true; return x; }
+        sum += (Acc(*f.lower)-Acc(x.mn1)-Acc(f.delta))*x.mnc;
+        mn1 = bound;
       }
+      x.sum = static_cast<Sum>(sum);
+      x.mx1 = static_cast<T>(mx1);
+      x.mn1 = static_cast<T>(mn1);
+      x.mn2 = static_cast<T>(mn2);
       return x;
     };
+    // composition(f,g) applies g first, then f.
     static constexpr F (*composition)(F,F) = [](F f, F g)->F {
+      auto transform = [&](T value){
+        W x = W(value)+W(f.delta);
+        if(f.lower) x = std::max(x,W(*f.lower));
+        return beats_bound<T>(x);
+      };
       g.delta += f.delta;
-      if(g.lower) *g.lower += f.delta;
-      if(f.lower) g.lower = g.lower ? std::max(*g.lower,*f.lower) : *f.lower;
+      if(g.lower) g.lower = transform(*g.lower);
+      else g.lower = f.lower;
       return g;
     };
     static constexpr F (*id)() = []()->F {return F();};

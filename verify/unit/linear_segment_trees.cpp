@@ -11,6 +11,7 @@
 #include "library/data_structure/bit.hpp"
 #include "library/data_structure/bit_sparse.hpp"
 #include "library/data_structure/lazy_segtree.hpp"
+#include "library/data_structure/lazy_segtree_template.hpp"
 #include "library/data_structure/range_set_range_prod.hpp"
 #include "library/data_structure/segtree.hpp"
 #include "library/data_structure/segtree_beats_templates.hpp"
@@ -204,6 +205,75 @@ void test_beats(int n) {
   }
 }
 
+void test_beats_delayed_extremes() {
+  auto cap_then_add = [](auto& tree) {
+    tree.chmin(0,2,0);
+    tree.add(0,2,1);
+    assert(tree.all_prod().sum == 2 && tree.get(0).sum == 1 && tree.get(1).sum == 1);
+  };
+  constexpr auto high = std::numeric_limits<unsigned>::max();
+  soryuusi::SegtreeBeatsChminChmaxAdd<unsigned,long long> both(std::vector<unsigned>{high,high});
+  soryuusi::SegtreeBeatsChminAdd<unsigned,long long> chmin(std::vector<unsigned>{high,high});
+  cap_then_add(both);
+  cap_then_add(chmin);
+  constexpr auto low = std::numeric_limits<long long>::lowest();
+  soryuusi::SegtreeBeatsChmaxAdd<long long,__int128_t> chmax(std::vector<long long>{low,low});
+  chmax.chmax(0,2,0);
+  chmax.add(0,2,-1);
+  assert(chmax.all_prod().sum == -2 && chmax.get(0).sum == -1 && chmax.get(1).sum == -1);
+}
+
+void test_lazy_templates() {
+  using namespace soryuusi;
+  constexpr int n = 29;
+  LazySegtreeAddSum<int,long long> add_sum(n,0);
+  LazySegtreeAddMin<int> add_min(n,0);
+  LazySegtreeAddMax<int> add_max(n,0);
+  LazySegtreeAddMinCount<int> min_count(n,0);
+  LazySegtreeAddMaxCount<int> max_count(n,0);
+  LazySegtreeAssignSum<int,long long> assign_sum(n,0);
+  LazySegtreeAssignMin<int> assign_min(n,0);
+  LazySegtreeAssignMax<int> assign_max(n,0);
+  LazySegtreeAffineSum<int,long long> affine(n,0);
+  LazySegtreeXorXor<int> xor_tree(n,0);
+  LazySegtreeFlipInversion<> inversions(n,0);
+  std::vector<int> a(n), b(n), c(n), d(n), bits(n);
+  std::mt19937 rng(67261);
+  for(int trial = 0; trial < 250; ++trial) {
+    int l = rng()%n, r = 1+rng()%n;
+    if(l >= r) std::swap(l,r), ++r;
+    const int x = int(rng()%21)-10, mult = int(rng()%3)-1;
+    add_sum.add(l,r,x); add_min.add(l,r,x); add_max.add(l,r,x);
+    min_count.add(l,r,x); max_count.add(l,r,x);
+    assign_sum.assign(l,r,x); assign_min.assign(l,r,x); assign_max.assign(l,r,x);
+    affine.affine(l,r,mult,x);
+    xor_tree.xor_apply(l,r,x);
+    inversions.flip(l,r);
+    for(int i = l; i < r; ++i){
+      a[i] += x; b[i] = x; c[i] = mult*c[i]+x; d[i] ^= x; bits[i] ^= 1;
+    }
+    l = rng()%n;
+    r = l+1+rng()%(n-l);
+    const auto [min_a,max_a] = std::minmax_element(a.begin()+l,a.begin()+r);
+    assert(add_sum.prod(l,r).sum == std::accumulate(a.begin()+l,a.begin()+r,0LL));
+    assert(add_min.prod(l,r) == *min_a && add_max.prod(l,r) == *max_a);
+    assert((min_count.prod(l,r) == std::pair{*min_a,int(std::count(a.begin()+l,a.begin()+r,*min_a))}));
+    assert((max_count.prod(l,r) == std::pair{*max_a,int(std::count(a.begin()+l,a.begin()+r,*max_a))}));
+    assert(assign_sum.prod(l,r).sum == std::accumulate(b.begin()+l,b.begin()+r,0LL));
+    assert(assign_min.prod(l,r) == *std::min_element(b.begin()+l,b.begin()+r));
+    assert(assign_max.prod(l,r) == *std::max_element(b.begin()+l,b.begin()+r));
+    assert(affine.prod(l,r).sum == std::accumulate(c.begin()+l,c.begin()+r,0LL));
+    int xor_value = 0, ones = 0, count = 0;
+    for(int i = l; i < r; ++i){
+      xor_value ^= d[i];
+      if(bits[i]) ++ones;
+      else count += ones;
+    }
+    assert(xor_tree.prod(l,r).value == xor_value);
+    assert(inversions.prod(l,r).inversion == count);
+  }
+}
+
 void test_range_set_doubling() {
   soryuusi::RangeSetRangeProd<long long,add,zero> seg(8);
   seg.range_set(0,8,1LL << 59);
@@ -225,6 +295,8 @@ int main() {
   assert(extremes.prod(0,4).sum == 4LL*std::numeric_limits<int>::max());
   test_fenwick_and_sparse();
   test_range_set_doubling();
+  test_beats_delayed_extremes();
+  test_lazy_templates();
   for(int n : {0,1,2,3,7,8,9,15,16,17,31,32,33}) {
     test_noncommutative_trees(n);
     test_beats(n);

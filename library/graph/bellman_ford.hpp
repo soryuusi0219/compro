@@ -57,9 +57,12 @@ struct BellmanFord{
   }
 };
  
-inline long long e() {return 0;}
-inline long long op(long long x, long long y) {return x+y;}
-inline long long infty() {return 1ll << 60;}
-using BellmanFordll = BellmanFord<long long, e, infty, op>;
+namespace internal {
+inline long long bellman_ford_zero() {return 0;}
+inline long long bellman_ford_add(long long x, long long y) {return x+y;}
+inline long long bellman_ford_infty() {return 1ll << 60;}
+}  // namespace internal
+
+using BellmanFordll = BellmanFord<long long,internal::bellman_ford_zero,internal::bellman_ford_infty,internal::bellman_ford_add>;
 
 }  // namespace soryuusi

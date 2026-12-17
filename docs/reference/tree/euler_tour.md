@@ -4,7 +4,9 @@
 
 ## 機能・前提条件
 
-Euler tour順の部分木集約とLCA。型名は EularTour。build(root)後にset/get/prodを行う。
+Euler tour順の部分木集約とLCA。型名は EulerTour。build(root)後にset/get/prodを行う。
+
+頂点番号と Euler tour 上の位置は0始まり。
 
 ## インターフェース
 
@@ -16,14 +18,14 @@ Euler tour順の部分木集約とLCA。型名は EularTour。build(root)後にs
 
 ```cpp
 template<class S, auto op, auto e>
-struct EularTour;
-using StaticRMQ = SimpleEularTour::StaticRMQ;
+struct EulerTour;
+using StaticRMQ = SimpleEulerTour::StaticRMQ;
 StaticRMQ();
 StaticRMQ(vector<pair<int,int>> v);
 pair<int,int> naive_prod(int l, int r) const;
 pair<int,int> prod(int l, int r) const;
-EularTour(int n);
-EularTour(const vector<S>& a);
+EulerTour(int n);
+EulerTour(const vector<S>& a);
 void add_edge(int u, int v);
 void build(int root = 0);
 int get_depth(int u);

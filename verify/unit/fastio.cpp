@@ -19,6 +19,7 @@ void test_input(){
   }
   const std::string token(130,'a');
   input += " \t"+token+" x\n4294967295 あい";
+  input.append("\0B C",4);
   assert(std::fwrite(input.data(),1,input.size(),file) == input.size());
   std::rewind(file);
   int saved = dup(STDIN_FILENO);
@@ -41,6 +42,7 @@ void test_input(){
     in >> s >> c >> last;
     assert(s == token && c == 'x' && last == 4294967295U);
     assert(in.nextToken() == "あい");
+    assert(in.nextToken() == "B" && in.nextChar() == 'C');
     assert(in.nextChar() == '\0' && in.nextToken().empty());
   }
   assert(dup2(saved,STDIN_FILENO) >= 0);

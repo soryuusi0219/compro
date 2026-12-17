@@ -12,9 +12,9 @@ namespace soryuusi {
 
 using namespace std;
 
-template<class C, C MIN_CHARCTER = 'a', C MAX_CHARCTER = 'z'>
+template<class C, C MIN_CHARACTER = 'a', C MAX_CHARACTER = 'z'>
 struct Trie{
-  static constexpr int ALPHA = MAX_CHARCTER - MIN_CHARCTER + 1;
+  static constexpr int ALPHA = MAX_CHARACTER - MIN_CHARACTER + 1;
   using VC = conditional_t<is_same_v<C, char>, string, vector<C>>;
   struct Node {
     int next[ALPHA];
@@ -31,7 +31,7 @@ struct Trie{
     vector<pair<C,int>> childs;
     for (int c = 0; c < ALPHA; c++) {
       int v = nodes[idx].next[c];
-      if (v != -1) childs.emplace_back(MIN_CHARCTER+c, v);
+      if (v != -1) childs.emplace_back(MIN_CHARACTER+c, v);
     }
     for (int i = 0; i < (int)childs.size(); i++) {
       bool last = (i + 1 == (int)childs.size());
@@ -49,7 +49,7 @@ struct Trie{
     const auto end = s.end();
     for (; it != end; ++it) {
       ++nodes[p].sz;
-      const int child = nodes[p].next[*it-MIN_CHARCTER];
+      const int child = nodes[p].next[*it-MIN_CHARACTER];
       if (child == -1) break;
       p = child;
     }
@@ -58,7 +58,7 @@ struct Trie{
     for (; it != end; ++it) {
       const C ch = *it;
       const int child = nodes.size();
-      nodes[p].next[ch-MIN_CHARCTER] = child;
+      nodes[p].next[ch-MIN_CHARACTER] = child;
       nodes.emplace_back(p, ch);
       nodes.back().sz = 1;
       p = child;
@@ -87,7 +87,7 @@ struct Trie{
         int nx = nodes[p].next[c];
         if (nx == -1) continue;
         if (k < nodes[nx].sz) {
-          res.push_back(c + MIN_CHARCTER);
+          res.push_back(c + MIN_CHARACTER);
           p = nx;
           break;
         }
@@ -101,7 +101,7 @@ struct Trie{
     int p = 0;
     int best = 0, cur = 0;
     for (C ch : s) {
-      int i = ch - MIN_CHARCTER;
+      int i = ch - MIN_CHARACTER;
       int nx = nodes[p].next[i];
       if (nx == -1 || nodes[nx].sz == 0) break;
       cur++;
@@ -114,7 +114,7 @@ struct Trie{
     int p = 0;
     int cur = 0;
     for (C ch : s) {
-      int i = ch - MIN_CHARCTER;
+      int i = ch - MIN_CHARACTER;
       int nx = nodes[p].next[i];
       if (nx == -1 || nodes[nx].sz == 0) break;
       cur++;
@@ -125,7 +125,7 @@ struct Trie{
   int node_index_of(const VC& s) const {
     int p = 0;
     for (C ch : s) {
-      p = nodes[p].next[ch-MIN_CHARCTER];
+      p = nodes[p].next[ch-MIN_CHARACTER];
       if (p == -1) return -1;
     }
     return p;

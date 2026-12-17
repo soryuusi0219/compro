@@ -15,7 +15,7 @@
 主要な宣言（補助型・補助関数を含む抜粋）:
 
 ```cpp
-struct Auxiliary_Tree : SimpleEularTour;
+struct Auxiliary_Tree : SimpleEulerTour;
 Auxiliary_Tree(int n, int r = 0);
 void set_up();
 int up(int v, int k);

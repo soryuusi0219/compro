@@ -112,10 +112,43 @@ private:
   }
 };
 
-#define readg_static(G,n,m) static_graph<> G(n,m);for(int _=0;_<m;++_){int a,b;cin>>a>>b;G.add_edge(--a,--b,true);}G.build()
-#define readgd_static(G,n,m) static_graph<> G(n,m);for(int _=0;_<m;++_){int a,b;cin>>a>>b;G.add_edge(--a,--b,false);}G.build()
-#define readgdrev_static(G,n,m) static_graph<> G(n,m);for(int _=0;_<m;++_){int a,b;cin>>a>>b;G.add_edge(--b,--a,false);}G.build()
-#define readt_static(G,n) readg_static(G,n,n-1)
-#define readtp_static(G,n) static_graph<> G(n,n-1);for(int a=1;a<n;++a){int b;cin>>b;G.add_edge(a,--b,true);}G.build()
+namespace internal {
+
+// Graph input is 1-indexed. The returned graph is 0-indexed.
+template<bool Undirected, bool Reverse = false>
+static_graph<> read_static_graph(auto& in, int n, int m){
+  static_graph<> graph(n,m);
+  for(int i = 0; i < m; ++i){
+    int u, v;
+    in >> u >> v;
+    if constexpr (Reverse) swap(u,v);
+    graph.add_edge(u-1,v-1,Undirected);
+  }
+  graph.build();
+  return graph;
+}
+
+template<bool ParentList>
+static_graph<> read_static_tree(auto& in, int n){
+  if constexpr (!ParentList) return read_static_graph<true>(in,n,n-1);
+  else {
+    static_graph<> graph(n,n-1);
+    for(int v = 1; v < n; ++v){
+      int p;
+      in >> p;
+      graph.add_edge(v,p-1,true);
+    }
+    graph.build();
+    return graph;
+  }
+}
+
+}  // namespace internal
+
+#define readg_static(G,n,m) auto G = ::soryuusi::internal::read_static_graph<true>(cin,(n),(m))
+#define readgd_static(G,n,m) auto G = ::soryuusi::internal::read_static_graph<false>(cin,(n),(m))
+#define readgdrev_static(G,n,m) auto G = ::soryuusi::internal::read_static_graph<false,true>(cin,(n),(m))
+#define readt_static(G,n) auto G = ::soryuusi::internal::read_static_tree<false>(cin,(n))
+#define readtp_static(G,n) auto G = ::soryuusi::internal::read_static_tree<true>(cin,(n))
 
 }  // namespace soryuusi
