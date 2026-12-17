@@ -1,11 +1,11 @@
 {
-  "commit": "b1ae41b316cff335877ffc8a733fae45829b0094",
+  "commit": "697b255a4c3c535f1263cb6278ab22e1d2746ed7",
   "evidence": {
     "exit_code": 2,
     "state": "download_error"
   },
   "key": "990b4d2f26dda6bdc35c4d06ecbc40d2a424f74f84a38b4618c5c88f7966b224",
-  "origin": "https://github.com/soryuusi0219/compro/actions/runs/49976843404",
+  "origin": "https://github.com/soryuusi0219/compro/actions/runs/49979352764",
   "payload": {
     "conditions": {
       "jobs": 1,
@@ -412,5 +412,5 @@
     "target": "aoj/bfs_dijkstra_1"
   },
   "status": "failed",
-  "verified_at": "2026-12-17T04:47:06.742505+00:00"
+  "verified_at": "2026-12-17T04:55:43.492184+00:00"
 }

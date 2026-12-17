@@ -1,11 +1,11 @@
 {
-  "commit": "b1ae41b316cff335877ffc8a733fae45829b0094",
+  "commit": "697b255a4c3c535f1263cb6278ab22e1d2746ed7",
   "evidence": {
     "exit_code": 2,
     "state": "download_error"
   },
   "key": "d951c340d90b9fc5149521d679885cb99045e4a8aaa102daed9f4bfb788b60c6",
-  "origin": "https://github.com/soryuusi0219/compro/actions/runs/49976843404",
+  "origin": "https://github.com/soryuusi0219/compro/actions/runs/49979352764",
   "payload": {
     "conditions": {
       "jobs": 1,
@@ -412,5 +412,5 @@
     "target": "aoj/max_flow"
   },
   "status": "failed",
-  "verified_at": "2026-12-17T04:46:32.137802+00:00"
+  "verified_at": "2026-12-17T04:55:34.920270+00:00"
 }

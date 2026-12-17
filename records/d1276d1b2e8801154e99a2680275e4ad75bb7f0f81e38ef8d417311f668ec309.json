@@ -1,11 +1,11 @@
 {
-  "commit": "b1ae41b316cff335877ffc8a733fae45829b0094",
+  "commit": "697b255a4c3c535f1263cb6278ab22e1d2746ed7",
   "evidence": {
     "exit_code": 2,
     "state": "download_error"
   },
   "key": "d1276d1b2e8801154e99a2680275e4ad75bb7f0f81e38ef8d417311f668ec309",
-  "origin": "https://github.com/soryuusi0219/compro/actions/runs/49976843404",
+  "origin": "https://github.com/soryuusi0219/compro/actions/runs/49979352764",
   "payload": {
     "conditions": {
       "jobs": 1,
@@ -412,5 +412,5 @@
     "target": "aoj/min_cost_flow"
   },
   "status": "failed",
-  "verified_at": "2026-12-17T04:47:11.307987+00:00"
+  "verified_at": "2026-12-17T04:55:48.081555+00:00"
 }

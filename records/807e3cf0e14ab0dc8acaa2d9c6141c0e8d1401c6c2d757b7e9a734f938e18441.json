@@ -1,11 +1,11 @@
 {
-  "commit": "b1ae41b316cff335877ffc8a733fae45829b0094",
+  "commit": "697b255a4c3c535f1263cb6278ab22e1d2746ed7",
   "evidence": {
     "exit_code": 2,
     "state": "download_error"
   },
   "key": "807e3cf0e14ab0dc8acaa2d9c6141c0e8d1401c6c2d757b7e9a734f938e18441",
-  "origin": "https://github.com/soryuusi0219/compro/actions/runs/49976843404",
+  "origin": "https://github.com/soryuusi0219/compro/actions/runs/49979352764",
   "payload": {
     "conditions": {
       "jobs": 1,
@@ -412,5 +412,5 @@
     "target": "aoj/project_selection"
   },
   "status": "failed",
-  "verified_at": "2026-12-17T04:46:44.743832+00:00"
+  "verified_at": "2026-12-17T04:55:50.211544+00:00"
 }

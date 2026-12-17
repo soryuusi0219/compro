@@ -1,11 +1,11 @@
 {
-  "commit": "b1ae41b316cff335877ffc8a733fae45829b0094",
+  "commit": "697b255a4c3c535f1263cb6278ab22e1d2746ed7",
   "evidence": {
     "exit_code": 2,
     "state": "download_error"
   },
   "key": "d80b1a6dd0209ec0eb60d14c6814bc3b18524630d12249c386ec8de2e5750cd9",
-  "origin": "https://github.com/soryuusi0219/compro/actions/runs/49976843404",
+  "origin": "https://github.com/soryuusi0219/compro/actions/runs/49979352764",
   "payload": {
     "conditions": {
       "jobs": 1,
@@ -412,5 +412,5 @@
     "target": "aoj/range_add_range_sum_lazy_segtree_template"
   },
   "status": "failed",
-  "verified_at": "2026-12-17T04:46:42.233961+00:00"
+  "verified_at": "2026-12-17T04:55:45.685764+00:00"
 }
